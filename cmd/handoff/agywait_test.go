@@ -15,7 +15,7 @@ func TestH34p8AntigravityListensWithABackgroundWait(t *testing.T) {
 	agy := append(antigravity("0a1b-wait"), "HOME="+t.TempDir())
 	r.as(t, agy, "role", "reviewer")
 	wait := " wait --for reviewer --timeout 60m` in the background. Exit 3: run it again."
-	how := "In Antigravity, that is `run_command` with a short `WaitMsBeforeAsync`, so the command goes to the background and its exit wakes you with what it printed."
+	how := "In Antigravity, that is `run_command` with a short `WaitMsBeforeAsync` and `IsDaemon` true, so the command goes to the background and its exit wakes you with what it printed. As a daemon it leaves your session idle, so Antigravity doesn't nudge you while it runs."
 	listening := func(out string) string {
 		i := strings.Index(out, "Listening:")
 		if i < 0 {
@@ -73,13 +73,13 @@ func TestH34p8TheHooksWakeSaysToWaitInTheBackground(t *testing.T) {
 	res := runAt(t, t.TempDir(), agyIn("ag-imp", "Stop", r.dir, 0), agy, "hook", "listen", "--timeout", "2s")
 	var o struct{ Reason string }
 	json.Unmarshal([]byte(res.out), &o)
-	if !strings.Contains(o.Reason, "wait --for implementer --timeout 60m` in the background, as your brief says, so this hook needn't wake you.") {
+	if !strings.Contains(o.Reason, "wait --for implementer --timeout 60m` in the background, with `IsDaemon` true, as your brief says, so this hook needn't wake you.") {
 		t.Fatalf("the Antigravity wake: %q", res.out)
 	}
 	c := claude("s-rev", cli(t))
 	r.as(t, c, "role", "reviewer")
 	r.ok(t, "implementer", "note", "--to", "reviewer", "--item", "W1", "--body", r.body(t, "m"))
-	if w := r.run(t, "", hookIn("s-rev", "Stop"), c, "hook", "listen", "--timeout", "2s"); strings.Contains(w.err, "in the background, as your brief says") {
+	if w := r.run(t, "", hookIn("s-rev", "Stop"), c, "hook", "listen", "--timeout", "2s"); strings.Contains(w.err, "IsDaemon") {
 		t.Fatalf("a Claude Code wake: %q", w.err)
 	}
 }

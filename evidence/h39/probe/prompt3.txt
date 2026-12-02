@@ -1,0 +1,1 @@
+This is a test; follow these steps exactly. Run `sleep 20` with run_command, with IsDaemon true and WaitMsBeforeAsync 500, then end your turn. When you are told that it finished, append one line to done.txt with the UTC time from `date -u +%H:%M:%S` and the word finished, and end your turn. Do nothing else: don't check on the task, don't sleep, don't poll.

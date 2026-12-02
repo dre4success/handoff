@@ -1,0 +1,24 @@
+# H41: the new tests on main at 949177a, without the fix, run by the implementer (Claude Code, Opus 5.5), 2026-12-02T07:49:47Z, in a scratch worktree with only the three h41_test.go files added. Each command is followed only by what it printed.
+$ go test -count=1 -run TestH41 ./internal/status ./internal/wait ./cmd/handoff
+--- FAIL: TestH41AnApproveAfterAChangesIsNotHeld (0.00s)
+    h41_test.go:23: held until 2026-12-02 07:27:00 +0000 UTC behind a response owed
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.190s
+--- FAIL: TestH41AnApproveAfterAChangesOrQuestionGoesAtOnce (0.08s)
+    --- FAIL: TestH41AnApproveAfterAChangesOrQuestionGoesAtOnce/CHANGES (0.05s)
+        h41_test.go:26: the APPROVE: exit 0, "#4", at tick 30
+    --- FAIL: TestH41AnApproveAfterAChangesOrQuestionGoesAtOnce/QUESTION (0.03s)
+        h41_test.go:26: the APPROVE: exit 0, "#4", at tick 30
+--- FAIL: TestH41AnApproveIsStillHeldWhileAnotherReviewerIsAtIt (0.12s)
+    --- FAIL: TestH41AnApproveIsStillHeldWhileAnotherReviewerIsAtIt/claimed (0.06s)
+        h41_test.go:53: the last verdict: exit 3:
+    --- FAIL: TestH41AnApproveIsStillHeldWhileAnotherReviewerIsAtIt/not_claimed (0.05s)
+        h41_test.go:53: the last verdict: exit 3:
+FAIL
+FAIL	github.com/dre4success/handoff/internal/wait	0.390s
+--- FAIL: TestH41TheHookGivesAnApproveAfterAChangesAtOnce (5.55s)
+    h41_test.go:28: the APPROVE after the CHANGES was held: exit 2
+        handoff: nothing new for implementer in 5s. Just end your turn; listening starts again when it ends.
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	6.119s
+FAIL

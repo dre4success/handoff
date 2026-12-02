@@ -552,12 +552,12 @@ func startupDelay() {
 // tries for it for about six seconds: 13 tries 250 ms apart, each of which
 // wait.Listen makes for about 0.3 s. A role just moved here, and its earlier
 // holder's listener gives the lock up within a second (the reviewer's note on
-// the count, #650).
-func (a *app) listen(role, how string, held bool) (*os.File, error) {
-	lock, err := wait.Listen(a.dir, role, how)
+// the count, #650). Presence records the session it listens for, if any.
+func (a *app) listen(role, how, session string, held bool) (*os.File, error) {
+	lock, err := wait.ListenFor(a.dir, role, how, session)
 	for try := 0; held && errors.Is(err, wait.ErrListening) && try < 12; try++ {
 		time.Sleep(250 * time.Millisecond)
-		lock, err = wait.Listen(a.dir, role, how)
+		lock, err = wait.ListenFor(a.dir, role, how, session)
 	}
 	return lock, err
 }

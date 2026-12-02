@@ -1,0 +1,18 @@
+# H39 merged: tests on main, run by the implementer (Claude Code, Opus 5.5), 2026-12-02T06:42:34Z, at bd4e0cb. Each command is followed only by what it printed.
+$ go build ./...; echo "exit $?"
+exit 0
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ HANDOFF_TEST_NOTIFY=1 go test -race -count=1 -timeout 30m ./...
+ok  	github.com/dre4success/handoff/cmd/handoff	341.899s
+ok  	github.com/dre4success/handoff/internal/awake	1.489s
+ok  	github.com/dre4success/handoff/internal/gitx	1.387s
+ok  	github.com/dre4success/handoff/internal/notify	1.516s
+ok  	github.com/dre4success/handoff/internal/record	4.365s
+ok  	github.com/dre4success/handoff/internal/status	1.399s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.177s

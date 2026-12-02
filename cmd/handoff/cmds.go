@@ -1833,7 +1833,7 @@ func (a *app) cmdWait(args []string) (int, error) {
 		holds = a.holds(s, start, given)
 	}
 	startupDelay()
-	lock, err := a.listen(role, "wait", given)
+	lock, err := a.listen(role, "wait", callerSession().ID, given)
 	if errors.Is(err, wait.ErrListening) {
 		fmt.Fprintf(a.stderr, "handoff wait: %v; this one exits\n", err)
 		return exitListening, nil

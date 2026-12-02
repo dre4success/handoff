@@ -1,0 +1,26 @@
+# H41 tests, run by the implementer (Claude Code, Opus 5.5), 2026-12-02T07:50:26Z, on branch h41-hold-on-review at acef161. Each command is followed only by what it printed.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ HANDOFF_TEST_NOTIFY=1 go test -race -count=1 -timeout 30m ./...
+ok  	github.com/dre4success/handoff/cmd/handoff	346.937s
+ok  	github.com/dre4success/handoff/internal/awake	1.258s
+ok  	github.com/dre4success/handoff/internal/gitx	1.181s
+ok  	github.com/dre4success/handoff/internal/notify	1.350s
+ok  	github.com/dre4success/handoff/internal/record	3.861s
+ok  	github.com/dre4success/handoff/internal/status	1.083s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.673s
+$ for i in 1 2 3; do HANDOFF_TEST_NOTIFY=1 go test -race -count=1 -run "TestH41|TestH34p3|TestH37" ./cmd/handoff ./internal/status ./internal/wait; done
+ok  	github.com/dre4success/handoff/cmd/handoff	9.992s
+ok  	github.com/dre4success/handoff/internal/status	1.230s
+ok  	github.com/dre4success/handoff/internal/wait	2.147s
+ok  	github.com/dre4success/handoff/cmd/handoff	10.097s
+ok  	github.com/dre4success/handoff/internal/status	1.113s
+ok  	github.com/dre4success/handoff/internal/wait	2.279s
+ok  	github.com/dre4success/handoff/cmd/handoff	9.526s
+ok  	github.com/dre4success/handoff/internal/status	1.106s
+ok  	github.com/dre4success/handoff/internal/wait	1.816s

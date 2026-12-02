@@ -1,0 +1,12 @@
+# H39 round 3: its new test against round 2, run by the implementer (Claude Code, Opus 5.5), 2026-12-01T22:56:09Z (when its output was written), in a scratch worktree at fc89d36 (round 2), with cmd/handoff/daemon_test.go from round 3 (28cd1b1) copied in and ownEndGrace renamed to round 2's ownDeliveryGrace; the worktree was removed after. Each command is followed only by what it printed, blank and PAUSE/CONT lines left out.
+$ go test ./cmd/handoff -run 'TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds' -count=1 -v
+=== RUN   TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds
+=== RUN   TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds/delivered
+=== RUN   TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds/timed_out
+    daemon_test.go:162: the hook held the turn with its own wait's message behind it: "{\"decision\":\"continue\",\"reason\":\"handoff: nothing new for reviewer in 5s. Just end your turn; listening starts again when it ends. Befor
+--- FAIL: TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds (0.00s)
+    --- PASS: TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds/delivered (6.07s)
+    --- FAIL: TestH39TheHookStandsAsideJustAfterItsOwnWaitEnds/timed_out (7.46s)
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	9.935s
+FAIL

@@ -126,7 +126,10 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 		// (evidence/h34/agy-probe/findings.md, row 114).
 		// 60 minutes, measured: such a wait runs to its end and wakes the
 		// agent, at 2 or 3 model calls a wake (evidence/h34.8/long-wait.md).
-		"antigravity": waitFor("60m") + " In Antigravity, that is `run_command` with a short `WaitMsBeforeAsync`, so the command goes to the background and its exit wakes you with what it printed.",
+		// As a daemon, it still wakes the agent, but Antigravity counts the
+		// session idle: its tab shows done, and its idle nudge, a wake every
+		// 30 minutes, doesn't come (evidence/h39/agy-daemon-probe.md, row 120).
+		"antigravity": waitFor("60m") + " In Antigravity, that is `run_command` with a short `WaitMsBeforeAsync` and `IsDaemon` true, so the command goes to the background and its exit wakes you with what it printed. As a daemon it leaves your session idle, so Antigravity doesn't nudge you while it runs.",
 		"":            fmt.Sprintf("in Claude Code, %s In Codex, don't run wait, since each minute of it costs a whole model call: %s", wait, idle),
 	}[cli]
 	// A session with no hooks can't give itself any: they work only from

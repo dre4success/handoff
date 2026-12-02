@@ -1,0 +1,32 @@
+# command: the v0.1.7 release: the public commit checked in a plain clone, the push, then go install through the module proxy
+# date: 2026-11-23 22:12:38 UTC
+# by: Opus 5.5 (implementer), Claude Code, on the operator's Mac (go1.25.3)
+## clone at v0.1.7 (git clone --no-local of the public commit before the push): 337f6949456f50f326240125da500f9ea5f79436, tree 5b8d71315ca1b506383b2b2dd9ffd73b75076690
+## local main tree: 5b8d71315ca1b506383b2b2dd9ffd73b75076690
+## handoff version: handoff v0.1.7
+## go.mod require lines: 0
+## go vet: clean
+## gofmt -l cmd internal: []
+## go test -count=1 -race -timeout 30m ./...
+ok  	github.com/dre4success/handoff/cmd/handoff	337.966s
+ok  	github.com/dre4success/handoff/internal/awake	1.285s
+ok  	github.com/dre4success/handoff/internal/gitx	1.216s
+ok  	github.com/dre4success/handoff/internal/notify	1.569s
+ok  	github.com/dre4success/handoff/internal/record	4.129s
+ok  	github.com/dre4success/handoff/internal/status	1.415s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.452s
+## go test exit: 0
+## alerts sent: 0 (HANDOFF_TEST_NOTIFY set; its file was never written)
+## the name sweep, the public tree before this (09ece7d, public 71acf8c) against this one, and the cleanup it led to: evidence/release/v0.1.7-scrub.log (spec row 119)
+## git push origin main v0.1.7, on the operator's word in chat ("yes", 2026-11-23, to pushing v0.1.7 after the cleanup): 71acf8c..337f694 main, new tag v0.1.7
+## git ls-remote after the push
+337f6949456f50f326240125da500f9ea5f79436	HEAD
+337f6949456f50f326240125da500f9ea5f79436	refs/heads/main
+44e5bbce054bc715ab0dfe320252a7979f9682e4	refs/tags/v0.1.7
+337f6949456f50f326240125da500f9ea5f79436	refs/tags/v0.1.7^{}
+## 2026-11-23: go install github.com/dre4success/handoff/cmd/handoff@v0.1.7 and @latest, with a scratch GOBIN and module cache
+@v0.1.7: handoff v0.1.7
+@latest: handoff v0.1.7
+## proxy.golang.org list: v0.1.4 v0.1.3 v0.1.7 v0.1.6 v0.1.2 v0.1.0 v0.1.5 v0.1.1 
+## GitHub release: v0.1.7 Latest

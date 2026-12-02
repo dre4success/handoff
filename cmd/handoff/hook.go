@@ -170,6 +170,9 @@ func (a *app) hookListen(args []string, in hookInput) (int, error) {
 		return exitOK, nil // the brief reports a wrong role, once per session start
 	}
 	s := hookSession(in)
+	if in.agy && s.ID != "" && a.ownWaitHasIt(role, s.ID, began) {
+		return exitOK, nil
+	}
 	var start binding
 	if given && a.fence != nil {
 		start = *a.fence
@@ -209,7 +212,7 @@ func (a *app) hookListen(args []string, in hookInput) (int, error) {
 		fence = a.waitFence(s, role, start, given)
 	}
 	startupDelay()
-	lock, err := a.listen(role, "hook", given)
+	lock, err := a.listen(role, "hook", s.ID, given)
 	if errors.Is(err, wait.ErrListening) {
 		return exitOK, nil // an earlier turn's listener is still at it
 	}
@@ -436,6 +439,39 @@ func wakesLeft(in hookInput) string {
 	return fmt.Sprintf(" handoff can wake this session %d more %s before the operator types in it; if the operator is with you, say so.", n, times)
 }
 
+// ownEndGrace is how long before an Antigravity Stop hook began its
+// session's own wait may have ended, for the hook to take the wait's message
+// as still on its way to the agent: far longer than Antigravity takes to
+// start a hook, far shorter than an agent takes to handle a wake and end its
+// turn (row 120).
+const ownEndGrace = 2 * time.Second
+
+// ownWaitHasIt says whether an Antigravity session's own wait has its work,
+// so its Stop hook stands aside at once (row 120). Run as a daemon, the wait
+// leaves Antigravity saying fullyIdle, so row 110's sign is gone. The wait
+// has the work while it holds the role's lock. Once it has ended, having
+// delivered or timed out, its message may still wait to reach the agent:
+// Antigravity gives it only when this hook lets the turn go, so a hook that
+// took the lock now would hold the turn with that message behind it, and
+// the agent wouldn't start its next wait (the H34 probe, finding 3; the
+// reviewer, #934, #940). A listener of another session, such as one the
+// role moved away from, isn't the session's own: the hook tries for the lock
+// as before, and takes over once it goes (the reviewer, #934; reviewer-2,
+// #935).
+func (a *app) ownWaitHasIt(role, session string, began time.Time) bool {
+	held := wait.Listening(a.dir, role)
+	p, err := wait.ReadPresence(a.dir, role)
+	if err != nil || p.How != "wait" || p.Session != session {
+		return false
+	}
+	// A wait writes Ended before it lets the lock go, so with no Ended the
+	// lock is still its own.
+	if held && p.Ended.IsZero() {
+		return true
+	}
+	return !p.Ended.IsZero() && p.Ended.After(began.Add(-ownEndGrace))
+}
+
 // agyWaitHint is, for an Antigravity wake by its Stop hook, the reminder to
 // listen as its brief says: a background wait wakes it with no cap, and the
 // hook, the safety net, then stands aside (row 114).
@@ -443,5 +479,5 @@ func agyWaitHint(in hookInput, h, role string) string {
 	if !in.agy {
 		return ""
 	}
-	return fmt.Sprintf(" Before your turn ends, run `%s wait --for %s --timeout 60m` in the background, as your brief says, so this hook needn't wake you.", h, role)
+	return fmt.Sprintf(" Before your turn ends, run `%s wait --for %s --timeout 60m` in the background, with `IsDaemon` true, as your brief says, so this hook needn't wake you.", h, role)
 }

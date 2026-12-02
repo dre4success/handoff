@@ -1,0 +1,14 @@
+# H39: the new test without the hook's stand-aside, run by the implementer (Claude Code, Opus 5.5), 2026-12-01T22:29:56Z, on branch h39-agy-daemon-wait at fd09419, with the block that begins `if in.agy && wait.Listening(a.dir, role) {` removed from cmd/handoff/hook.go for this run only, then restored. Each command is followed only by what it printed.
+$ git diff --stat cmd/handoff/hook.go
+ cmd/handoff/hook.go | 8 --------
+ 1 file changed, 8 deletions(-)
+$ go test -count=1 -run TestH39 -v ./cmd/handoff
+=== RUN   TestH39TheHookStandsAsideAtOnceForTheAgentsWait
+=== PAUSE TestH39TheHookStandsAsideAtOnceForTheAgentsWait
+=== CONT  TestH39TheHookStandsAsideAtOnceForTheAgentsWait
+    daemon_test.go:57: the hook held the turn after the agent's wait delivered: "" ""
+--- FAIL: TestH39TheHookStandsAsideAtOnceForTheAgentsWait (10.68s)
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	11.727s
+FAIL
+$ git diff --stat cmd/handoff/hook.go  # restored

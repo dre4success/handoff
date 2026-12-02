@@ -1079,15 +1079,19 @@ func (s *Status) OwedBy(role string, cursor int64) []record.Entry {
 }
 
 // HoldFor is how long an APPROVE waits, at most, before its requester is
-// woken for it while the rest of its item is still reviewed (row 111).
+// woken for it while another reviewer of its item is still at it (rows 111,
+// 121).
 const HoldFor = 30 * time.Minute
 
 // HeldApprove says whether a listener holds an APPROVE back from its
 // requester now, and until when (row 111): it is the standing verdict on a
 // live request awaiting the operator, while another live request on the
-// item at the same commit still owes a verdict or a response, the test the
-// go-ahead uses (cover, stillReviewed), for at most HoldFor from the
-// APPROVE's own time. Read from the record as it stands at every change and
+// item at the same commit still owes a verdict, for at most HoldFor from the
+// APPROVE's own time. Not while one owes only its requester's response, a
+// CHANGES or QUESTION delivered already: the requester waits for every
+// verdict before it posts again (row 117), so the APPROVE is what it waits
+// for (row 121). The go-ahead's test (cover, stillReviewed) counts that
+// response too, as it must not approve the item before it is given. Read from the record as it stands at every change and
 // tick, never decided once: a round that completes, the other request
 // replaced at another commit, or a decision on this one ends it. An APPROVE
 // on a request already superseded or decided is no such verdict, and goes
@@ -1122,7 +1126,7 @@ func (s *Status) PartialApprove(e record.Entry) (time.Time, bool) {
 		}
 	}
 	for _, o := range live {
-		if o != r && (o.State == Open || o.State == Claimed || o.State == Answered) {
+		if o != r && (o.State == Open || o.State == Claimed) {
 			return until, true
 		}
 	}

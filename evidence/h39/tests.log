@@ -1,0 +1,23 @@
+# H39 round 3 tests, run by the implementer (Claude Code, Opus 5.5), 2026-12-01T22:56:43Z, on branch h39-agy-daemon-wait at 6710e38. Each command is followed only by what it printed.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ go test -race -count=1 -timeout 30m ./...
+ok  	github.com/dre4success/handoff/cmd/handoff	421.608s
+ok  	github.com/dre4success/handoff/internal/awake	1.350s
+ok  	github.com/dre4success/handoff/internal/gitx	1.245s
+ok  	github.com/dre4success/handoff/internal/notify	1.473s
+ok  	github.com/dre4success/handoff/internal/record	7.103s
+ok  	github.com/dre4success/handoff/internal/status	1.254s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.043s
+$ for i in 1 2 3; do go test -race -count=1 -run "TestH39|TestPresence" ./cmd/handoff ./internal/wait; done
+ok  	github.com/dre4success/handoff/cmd/handoff	12.974s
+ok  	github.com/dre4success/handoff/internal/wait	1.252s
+ok  	github.com/dre4success/handoff/cmd/handoff	13.194s
+ok  	github.com/dre4success/handoff/internal/wait	1.184s
+ok  	github.com/dre4success/handoff/cmd/handoff	12.421s
+ok  	github.com/dre4success/handoff/internal/wait	1.168s

@@ -33,8 +33,13 @@ type Presence struct {
 	// replace anything, so post refuses a round while it listens.
 	Rounds bool `json:"rounds,omitempty"`
 	// Ended is when the listener let the lock go, if it did so itself: a
-	// listener killed never writes it (row 110).
+	// listener killed never writes it (row 110). It is to the clock's full
+	// precision, so an Antigravity session's Stop hook can tell its own wait
+	// has just ended, and its message is still on its way (row 120).
 	Ended time.Time `json:"ended,omitempty"`
+	// Session is the session the listener listens for, when it has one
+	// (row 120).
+	Session string `json:"session,omitempty"`
 }
 
 // PresencePath is where the role's presence is kept, inside the record
@@ -48,6 +53,11 @@ func PresencePath(dir, role string) string {
 // another process holds it, Listen returns ErrListening, with who holds it
 // when presence/<role>.json says.
 func Listen(dir, role, how string) (*os.File, error) {
+	return ListenFor(dir, role, how, "")
+}
+
+// ListenFor is Listen by a listener of session, which presence records.
+func ListenFor(dir, role, how, session string) (*os.File, error) {
 	path := PresencePath(dir, role)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
@@ -79,7 +89,7 @@ func Listen(dir, role, how string) (*os.File, error) {
 		f.Close()
 		return nil, fmt.Errorf("lock %s: %w", path+".lock", err)
 	}
-	b, _ := json.Marshal(Presence{V: record.Version, PID: os.Getpid(), Since: time.Now().UTC().Round(time.Second), How: how, Rounds: true})
+	b, _ := json.Marshal(Presence{V: record.Version, PID: os.Getpid(), Since: time.Now().UTC().Round(time.Second), How: how, Rounds: true, Session: session})
 	if err := record.WriteFileAtomic(path, append(b, '\n')); err != nil {
 		f.Close()
 		return nil, err
@@ -88,10 +98,11 @@ func Listen(dir, role, how string) (*os.File, error) {
 }
 
 // Release notes when the listener ends, then lets the role's lock go: so
-// "last listened" can say when, not only when it began (row 110).
+// "last listened" can say when, not only when it began (row 110), and
+// whoever finds the lock free finds that too (row 120).
 func Release(f *os.File, dir, role string) {
 	if p, err := ReadPresence(dir, role); err == nil && p.PID == os.Getpid() {
-		p.Ended = time.Now().UTC().Round(time.Second)
+		p.Ended = time.Now().UTC()
 		if b, err := json.Marshal(p); err == nil {
 			record.WriteFileAtomic(PresencePath(dir, role), append(b, '\n'))
 		}

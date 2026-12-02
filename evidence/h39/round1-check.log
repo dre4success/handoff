@@ -1,0 +1,25 @@
+# H39 round 2: its tests with round 1's stand-aside, run by the implementer (Claude Code, Opus 5.5), 2026-12-01T22:43:55Z, on branch h39-agy-daemon-wait at 14e7063, with the body of ownWaitHasIt in cmd/handoff/hook.go replaced for this run only by round 1's check, `return wait.Listening(a.dir, role)`, which stands aside for any listener, then restored. Each command is followed only by what it printed.
+$ git diff --stat cmd/handoff/hook.go
+ cmd/handoff/hook.go | 12 +-----------
+ 1 file changed, 1 insertion(+), 11 deletions(-)
+$ go test -count=1 -run TestH39 -v ./cmd/handoff
+=== RUN   TestH39TheHookStandsAsideAtOnceForTheAgentsWait
+=== RUN   TestH39TheHookTakesOverFromAnotherSessionsListener
+=== RUN   TestH39TheHookStandsAsideForItsOwnWaitsDelivery
+=== RUN   TestH39TheHookTakesOverFromAnotherSessionsListener/a_wait
+=== RUN   TestH39TheHookTakesOverFromAnotherSessionsListener/a_hook
+=== NAME  TestH39TheHookTakesOverFromAnotherSessionsListener/a_wait
+    daemon_test.go:117: the new holder's hook didn't take over: "{}\n" ""
+=== NAME  TestH39TheHookTakesOverFromAnotherSessionsListener/a_hook
+    daemon_test.go:117: the new holder's hook didn't take over: "{}\n" ""
+--- FAIL: TestH39TheHookTakesOverFromAnotherSessionsListener (0.00s)
+    --- FAIL: TestH39TheHookTakesOverFromAnotherSessionsListener/a_hook (3.47s)
+    --- FAIL: TestH39TheHookTakesOverFromAnotherSessionsListener/a_wait (3.47s)
+--- PASS: TestH39TheHookStandsAsideAtOnceForTheAgentsWait (3.48s)
+=== NAME  TestH39TheHookStandsAsideForItsOwnWaitsDelivery
+    daemon_test.go:149: the hook held the turn with its own wait's delivery behind it: "{\"decision\":\"continue\",\"reason\":\"handoff: nothing new for reviewer in 5s. Just end your turn; listening starts again when it ends. Before your turn ends, run `/private/var/folders/c3/j_s5gt_d1gx6w3lrjyr5j_rr0000gn/T/handoff-bin-3226191639/handoff wait --for reviewer --timeout 60m` in the background, with `IsDaemon` true, as your brief says, so this hook needn't wake you.\\n\"}\n" "" after 5.112827875s
+--- FAIL: TestH39TheHookStandsAsideForItsOwnWaitsDelivery (7.53s)
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	9.926s
+FAIL
+$ git diff --stat cmd/handoff/hook.go  # restored
