@@ -324,23 +324,12 @@ func (ap *Approval) Reviewers() []string {
 // it: "H1 @ 1a2b3c4d5e6f, approved under the operator's go-ahead #9 on the
 // APPROVE of reviewer and reviewer-2 (#4, #5)".
 func (ap *Approval) Line() string {
-	var how []string
-	if len(ap.Decisions) > 0 {
-		var ids []string
-		for _, d := range ap.Decisions {
-			ids = append(ids, fmt.Sprintf("#%d", d.ID))
-		}
-		how = append(how, fmt.Sprintf("by the operator (%s)", strings.Join(ids, ", ")))
-	}
-	if ap.GoAhead != nil {
-		how = append(how, fmt.Sprintf("under the operator's go-ahead #%d", ap.GoAhead.ID))
-	}
 	var reqs []string
 	for _, r := range ap.Requests {
 		reqs = append(reqs, fmt.Sprintf("#%d", r.Entry.ID))
 	}
 	return fmt.Sprintf("%s @ %.12s, approved %s on the APPROVE of %s (%s)",
-		orDash(ap.Item), ap.Commit, strings.Join(how, " and "), and(ap.Reviewers()), strings.Join(reqs, ", "))
+		orDash(ap.Item), ap.Commit, ap.How(), and(ap.Reviewers()), strings.Join(reqs, ", "))
 }
 
 // since is when it was approved, from By's time.

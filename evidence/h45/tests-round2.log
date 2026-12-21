@@ -1,0 +1,23 @@
+# H45 round 2 tests, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:44:34Z, on branch h45-latest-word at 95d4f6e. The race suite is split as evidence/h44/tests.log says, each part started with SIGINT restored; the tests that time nothing are in the number of processes it says.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ the split run
+timing tests in 4 groups 45s; load test 0s; the rest in 1 part(s), with internal/... 255s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 249 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 271 tests in the source, 271 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.428s
+ok  	github.com/dre4success/handoff/internal/gitx	1.221s
+ok  	github.com/dre4success/handoff/internal/notify	1.396s
+ok  	github.com/dre4success/handoff/internal/record	4.439s
+ok  	github.com/dre4success/handoff/internal/status	1.311s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.679s
+exit 0

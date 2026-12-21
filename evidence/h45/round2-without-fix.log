@@ -1,0 +1,68 @@
+# H45 round 2's end-to-end tests against round 1's code (134c5da), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:39:10Z, in a copy. Lines are cut at 260 characters, and an empty inbox list is left out.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run 'TestH45ALong|TestH45TheBriefIs|TestH45ADecision|TestH45ACursor' ./cmd/handoff
+--- FAIL: TestH45ACursorThatCantBeRead (1.85s)
+    h45_test.go:252: inbox:
+        inbox for reviewer
+        needs my review:
+        being reviewed by me:
+        needs my response:
+        awaiting the operator:
+        gone quiet:
+--- FAIL: TestH45ALongFyiSaysItIsCut (1.86s)
+    h45_test.go:196: inbox:
+        inbox for reviewer
+        from the operator, not given to you yet:
+          #1 fyi - operator → reviewer: First line.
+          #2 fyi - operator → reviewer: Carry on.
+        needs my review:
+        being reviewed by me:
+        needs my response:
+        awaiting the operator:
+        gone quiet:
+--- FAIL: TestH45TheBriefIsForTheHooksSession (1.91s)
+    h45_test.go:227: another session's fyi, in the brief of the one on stdin:
+        handoff brief: you are reviewer in 001. You and implementer, reviewer-2 hand work to each other through handoff. The operator decides.
+        Listening: you don't run `handoff wait`. When your turn ends, a hook listens for reviewer and brings you what arrives.
+        When something arrives, read it with `handoff show <id>`, then act as below. An fyi comes whole, unless it ends in "…".
+        - A request to you: `handoff claim --as reviewer <id>`, review exactly the commit it names in a temporary worktree, then `handoff reply --as reviewer <id> --verdict APPROVE|CHANGES|QUESTION --commit <that sha> --body <file>`.
+        - A withdraw of a request to you: its requester no longer wants it answered. Stop reviewing it; nothing is owed on it.
+        - Remove your temporary worktree once you're done with a review, as after your APPROVE. After a CHANGES or QUESTION it can stay for the next round.
+        - A reply to your request: on CHANGES or QUESTION, fix or answer, then post again (`handoff post --as reviewer ... --supersedes <id>`, or to several reviewers `--supersedes <id>,<id>`, one for each). On APPROVE, the operator decides; wait for the decis
+        - A decision from the operator: act on it. Merge only on approve, or on an approval under the operator's go-ahead.
+        - An fyi from the operator, to every agent with a session: take it as the operator's word, as if said in this session, and act on it. Don't answer it through handoff; anything to say, say in this session. Before you pass one on, or do anything on one t
+        - A note to you: answer with `handoff note --as reviewer --to <role> --re <id> --body <file>`.
+        If the operator asks you to review work with no request, such as uncommitted changes, send what you find to implementer as a note: `handoff note --as reviewer --to implementer --item <item> --title "<title>" --body <file>`. Only a request names a commi
+        To see how an item stands and every entry on it: `handoff log <item>`. It shows the other reviewers' verdicts too, so reply to a request before you run it on that item.
+        To ask the operator about an item: `handoff note --as reviewer --to operator --item <item> --title "<question>" --body <file>`.
+        Rules: never edit .handoff/ by hand. Never merge, push or deploy without the operator's decision. A claim is not an approval.
+        Waiting for you now (inbox for reviewer):
+        from the operator, not given to you yet:
+          #2 fyi - operator → reviewer: Carry on.
+        needs my review:
+        being reviewed by me:
+        needs my response:
+        awaiting the operator:
+        gone quiet:
+--- FAIL: TestH45ADecisionAndTheNewestFew (3.94s)
+    h45_test.go:147: six from the operator:
+        inbox for implementer
+        from the operator, not given to you yet:
+          (1 older not shown)
+          #4 decision W1 operator → implementer: deny #1
+          #7 decision W2 operator → implementer: approve #5
+          #10 decision W3 operator → implementer: approve #8
+          #13 decision W4 operator → implementer: approve #11
+          #16 decision W5 operator → implementer: approve #14
+        needs my review:
+        being reviewed by me:
+        needs my response:
+        approved, to merge:
+          W2 @ 36aae4da2e33, approved by the operator (#7) on the APPROVE of reviewer (#5): not in main yet; not yet delivered
+          W3 @ 36aae4da2e33, approved by the operator (#10) on the APPROVE of reviewer (#8): not in main yet; not yet delivered
+          W4 @ 36aae4da2e33, approved by the operator (#13) on the APPROVE of reviewer (#11): not in main yet; not yet delivered
+          W5 @ 36aae4da2e33, approved by the operator (#16) on the APPROVE of reviewer (#14): not in main yet; not yet delivered
+        awaiting the operator:
+        gone quiet:
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	6.961s
+FAIL

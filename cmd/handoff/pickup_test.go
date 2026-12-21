@@ -158,7 +158,7 @@ func TestH11BriefCommandsRunForClaudeAndCodex(t *testing.T) {
 		"<role>", "codex", "<item>", "W2", "<title>", "W2 work", "<question>", "A question", "APPROVE|CHANGES|QUESTION", "APPROVE",
 		"<request>", own)
 	ran, last, brief := briefCommands(t, r, "claude", fill)
-	if got := strings.Join(ran, " "); got != "show claim reply inbox note note post withdraw note" {
+	if got := strings.Join(ran, " "); got != "show claim reply inbox inbox note note post withdraw log note" {
 		t.Fatalf("ran %q from the brief:\n%s", got, brief)
 	}
 	if !strings.Contains(brief, "Either of you can implement or review; the operator says who does which, per task.") {
@@ -181,7 +181,7 @@ func TestH11BriefTellsTheImplementerHowToAsk(t *testing.T) {
 	fill := strings.NewReplacer("<id>", req, "<sha>", r.commitB, "<file>", r.body(t, "a question"), "<role>", "reviewer",
 		"<reviewer>", "reviewer-2", "<item>", "W2", "<title>", "W2 work", "<question>", "A question", "<request>", req)
 	ran, _, brief := briefCommands(t, r, "implementer", fill)
-	if got := strings.Join(ran, " "); got != "show inbox note post withdraw note" {
+	if got := strings.Join(ran, " "); got != "show inbox inbox note post withdraw log note" {
 		t.Fatalf("ran %q from the brief:\n%s", got, brief)
 	}
 	// No session has either reviewer (row 89).

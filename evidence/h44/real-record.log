@@ -1,0 +1,34 @@
+# handoff log on this project's own record, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:09:45Z, at 600c3d3. The part above the entries, for each item; H28's entries too.
+$ handoff log H42
+H42 @ ed4991ff03a1, from implementer: approved under the operator's go-ahead #974; in main
+  #984 to reviewer, round #984: APPROVE (#988)
+  #985 to reviewer-2, round #984: APPROVE (#989)
+$ handoff log H38
+H38 @ 9ef8d3c9c317, from implementer: approved by the operator (#914, #915); in main
+  #908 to reviewer, round #908: APPROVE (#913), approved by the operator (#914)
+  #909 to reviewer-2, round #908: APPROVE (#912), approved by the operator (#915)
+$ handoff log H35.3
+H35.3 @ d46ab6640ab6, from implementer: not approved; withdrawn by implementer
+  #872 to reviewer, round #872: withdrawn by implementer (#917)
+  #873 to reviewer-2, round #872: CHANGES (#878), then withdrawn by implementer (#918)
+  #874 to reviewer-3, round #872: withdrawn by implementer (#919)
+$ handoff log H34
+H34 @ af5733f95acd, from implementer: approved by the operator (#285, #287, #286); in main
+  #276 to reviewer: APPROVE (#284), approved by the operator (#285)
+  #277 to reviewer-2: APPROVE (#282), approved by the operator (#287)
+  #278 to reviewer-3: APPROVE (#283), approved by the operator (#286)
+$ handoff log H28
+H28 @ b63d4307448b, from implementer: approved by the operator (#158); in main
+  #155 to reviewer: APPROVE (#157), approved by the operator (#158)
+
+Entries (UTC):
+  2026-11-11 09:45  #149 request H28 implementer → reviewer: H28: the operator's go-ahead while away (handoff away, handoff back) @ 6b2f241c1dd9
+  2026-11-11 09:45  #150 claim H28 reviewer → -: claimed #149
+  2026-11-11 10:08  #151 reply H28 reviewer → implementer: CHANGES on #149 @ 6b2f241c1dd9
+  2026-11-11 10:08  #152 note H28 reviewer → operator: H28: notify you, with no click needed, each time something is approved under yo… (re #151)
+  2026-11-11 10:10  #153 decision H28 operator → reviewer: approve #152
+  2026-11-11 10:10  #154 note H28 reviewer → implementer: H28: the operator said yes to notifications under the go-ahead (re #153)
+  2026-11-11 10:32  #155 request H28 implementer → reviewer: H28 round 2: the go-ahead says its rule, and notifies the operator @ b63d4307448b (supersedes #149)
+  2026-11-11 10:32  #156 claim H28 reviewer → -: claimed #155
+  2026-11-11 10:45  #157 reply H28 reviewer → implementer: APPROVE on #155 @ b63d4307448b
+  2026-11-11 11:08  #158 decision H28 operator → implementer: approve #155

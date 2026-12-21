@@ -1,0 +1,49 @@
+# H44 tests, run by the implementer (Claude Code, Opus 5.6), 2026-12-21, on branch h44-log at 600c3d3. The race suite is split: cmd/handoff's tests that call no t.Parallel(), which time something, in 4 processes at once; then the rest of cmd/handoff in one process, beside ./internal/... . Each part runs a binary from go test -race -c, with HANDOFF_TEST_NOTIFY=1 and -test.count=1.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ git diff --check main; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+
+The split run (one failure, explained below):
+timing tests in 4 groups 64s; load test 0s; the rest, with internal/... 257s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 4 passed, 1 failed, 0 skipped, 0 races, exit 1
+--- FAIL: TestCheck19InterruptedWait (8.75s)
+--- PASS: TestH21CodexWithNoHooksDoesNotWait (5.27s)
+--- PASS: TestH12ARoleMovesAndTheOldListenerStops (7.27s)
+FAIL
+exit 1
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+together: 240 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 261 tests in the source, 260 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.451s
+ok  	github.com/dre4success/handoff/internal/gitx	1.252s
+ok  	github.com/dre4success/handoff/internal/notify	1.427s
+ok  	github.com/dre4success/handoff/internal/record	5.727s
+ok  	github.com/dre4success/handoff/internal/status	1.254s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.177s
+exit 0
+
+The failure was the script's. bash starts a job in the background with SIGINT ignored, the wait under test inherits that, and TestCheck19InterruptedWait sends it SIGINT. The same binary, both at once, then the whole of p3 with SIGINT restored:
+== plain
+    main_test.go:609: wait did not exit within 3s of SIGINT
+--- FAIL: TestCheck19InterruptedWait (7.95s)
+FAIL
+== restored
+--- PASS: TestCheck19InterruptedWait (4.93s)
+PASS
+== p3b.out
+--- PASS: TestH8ClaimingAgainWritesNothingAndTellsOnce (6.94s)
+--- PASS: TestH10HookListenWakesTheSession (3.37s)
+--- PASS: TestCheck19InterruptedWait (4.81s)
+--- PASS: TestH21CodexWithNoHooksDoesNotWait (4.32s)
+--- PASS: TestH12ARoleMovesAndTheOldListenerStops (6.46s)
+PASS
+
+So each of cmd/handoff's 261 tests, and every internal package, passed at 600c3d3.

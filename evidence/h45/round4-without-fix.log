@@ -1,0 +1,23 @@
+# H45 round 4's test against round 3's code (3400422), with only the test's pause point "remind" added, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:56:25Z, in a copy.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH45NoReminder ./cmd/handoff
+--- FAIL: TestH45NoReminderForARoleThatMoved (0.00s)
+    --- FAIL: TestH45NoReminderForARoleThatMoved/by_--as_alone (0.95s)
+        h45_test.go:356: reminded of the old role's word:
+            handoff: no session has implementer now, so this waits until the operator gives one that role; tell the operator.
+            handoff: the operator sent you this, not given to you yet; read each with `handoff show <id>`:
+              #2 note W1 operator → reviewer: For new reviewer only.
+              What you just wrote is already in the record. If this changes it, say so with a note.
+    --- FAIL: TestH45NoReminderForARoleThatMoved/bound_after_its_write (1.18s)
+        h45_test.go:356: reminded of the old role's word:
+            handoff: no session has implementer now, so this waits until the operator gives one that role; tell the operator.
+            handoff: the operator sent you this, not given to you yet; read each with `handoff show <id>`:
+              #2 note W1 operator → reviewer: For new reviewer only.
+              What you just wrote is already in the record. If this changes it, say so with a note.
+    --- FAIL: TestH45NoReminderForARoleThatMoved/bound_before_its_write (1.37s)
+        h45_test.go:356: reminded of the old role's word:
+            handoff note: this session's role reviewer moved while this command ran; nothing written
+            handoff: the operator sent you this, not given to you yet; read each with `handoff show <id>`:
+              #1 note W1 operator → reviewer: For new reviewer only.
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	1.788s
+FAIL

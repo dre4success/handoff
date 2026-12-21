@@ -186,7 +186,10 @@ func Run(store *record.Store, o Options) (int, error) {
 			skip := e.Kind == "fyi" && e.Session != "" && e.Session != o.Session && !slices.Contains(o.Was, e.Session)
 			err := fence(func() error {
 				if !skip {
-					line := status.Summary(e)
+					line, _ := status.Given(e)
+					if o.Emit {
+						line = status.Summary(e) // a line for each entry
+					}
 					// An APPROVE that completes an item while the operator is
 					// away says so: that is the operator's approve (row 96).
 					if note := st.GoAheadNote(e); note != "" {

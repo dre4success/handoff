@@ -1,0 +1,25 @@
+# H45 round 4 tests, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:59:00Z, on branch h45-latest-word at 665222f. Split as tests-round2.log says.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ the split run
+timing tests in 4 groups 43s; load test 0s; the rest in 3 part(s), with internal/... 96s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 83 passed, 0 failed, 0 skipped, 0 races, exit 0
+q2: 84 passed, 0 failed, 0 skipped, 0 races, exit 0
+q3: 84 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 273 tests in the source, 273 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.402s
+ok  	github.com/dre4success/handoff/internal/gitx	1.229s
+ok  	github.com/dre4success/handoff/internal/notify	1.543s
+ok  	github.com/dre4success/handoff/internal/record	4.777s
+ok  	github.com/dre4success/handoff/internal/status	1.224s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.661s
+exit 0

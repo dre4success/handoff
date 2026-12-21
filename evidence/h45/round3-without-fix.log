@@ -1,0 +1,8 @@
+# H45 round 3's test against round 2's code (7160de0), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:46:40Z, in a copy. Only the lines that name a case are kept.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH45OnlyTheRole ./cmd/handoff
+--- FAIL: TestH45OnlyTheRoleTheCallerActsAs (3.10s)
+    h45_test.go:308: HANDOFF_ROLE=, session false, brief [--as reviewer --for reviewer]: hides, want shows
+    h45_test.go:308: HANDOFF_ROLE=implementer, session false, inbox [--as reviewer --for reviewer]: shows, want hides
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	4.649s
+FAIL

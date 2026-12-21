@@ -75,7 +75,7 @@ func TestH26FyiReachesEverySessionAtOnce(t *testing.T) {
 	if got := sentTo(t, sent); len(got) != 0 {
 		t.Errorf("an fyi told the operator: %q", got)
 	}
-	if b := r.ok(t, "reviewer", "brief"); !strings.Contains(b, "\n- An fyi from the operator, to every agent with a session: take it as the operator's word, as if said in this session, and act on it. Don't answer it through handoff; anything to say, say in this session.\n") {
+	if b := r.ok(t, "reviewer", "brief"); !strings.Contains(b, "\n- An fyi from the operator, to every agent with a session: take it as the operator's word, as if said in this session, and act on it. Don't answer it through handoff; anything to say, say in this session. Before you pass one on, or do anything on one that is hard to undo, run `") || !strings.Contains(b, " inbox`: it shows what the operator has sent since, such as a correction, that you haven't been given.\n") {
 		t.Errorf("the brief says nothing of an fyi:\n%s", b)
 	}
 }

@@ -181,7 +181,7 @@ func TestH28BackEndsTheGoAhead(t *testing.T) {
 	if err != nil {
 		t.Fatalf("back: %v\n%s", err, out)
 	}
-	for _, want := range []string{"back (#5): the go-ahead of #1 has ended\r\n", "approved under it while you were away: W1 (#" + w1 + ")\r\n", "told implementer (#6)\r\n"} {
+	for _, want := range []string{"back (#5): the go-ahead of #1 has ended\r\n", "approved while you were away: W1 (#" + w1 + ")\r\n", "told implementer (#6)\r\n"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("back said:\n%s\nwant %q", out, want)
 		}
@@ -250,7 +250,7 @@ func TestH28OneApprovalIsEnoughForAnItemSentToOne(t *testing.T) {
 	if got := strings.Join(sentTo(t, sent), "\n"); !strings.Contains(got, "W1: approved under your go-ahead #1, by reviewer (#"+req+").") || strings.Contains(got, "Your decision") {
 		t.Fatalf("the operator was told:\n%s", got)
 	}
-	if out, err := r.atTerminal(t, "", nil, "back"); err != nil || !strings.Contains(out, "approved under it while you were away: W1 (#"+req+")\r\n") {
+	if out, err := r.atTerminal(t, "", nil, "back"); err != nil || !strings.Contains(out, "approved while you were away: W1 (#"+req+")\r\n") {
 		t.Fatalf("back: %v\n%s", err, out)
 	}
 }

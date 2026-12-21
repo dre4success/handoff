@@ -1,0 +1,53 @@
+# H44 round 2's tests against round 1's code (1a3229d), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:20:04Z, in a copy. TestH44OlderApprovedWorkShows is left out: it reads a field round 1 lacks. Lines are cut at 300 characters.
+$ go test -count=1 -run TestH44 ./internal/status
+--- FAIL: TestH44RoundsAndCommits (0.00s)
+    item_test.go:102: one APPROVE, one CHANGES, W1 stands:
+        a implementer: not approved; waits for the operator and implementer
+        #1 to reviewer, round #1: APPROVE (#4)
+        #2 to reviewer-2, round #1: CHANGES (#5); implementer owes a response
+
+        want:
+        a implementer: not approved; waits for implementer
+        #1 to reviewer, round #1: APPROVE (#4)
+        #2 to reviewer-2, round #1: CHANGES (#5); implementer owes a response
+--- FAIL: TestH44WhoItWaitsFor (0.00s)
+    item_test.go:203: one APPROVE of two, away true: "not approved; waits for the operator and reviewer-2", want "not approved; waits for reviewer-2"
+--- FAIL: TestH44ApprovedAndNotClearedToMerge (0.00s)
+    item_test.go:234: back at A, W1 stands:
+        a implementer: not approved
+        #2 to reviewer, round #2: APPROVE (#4)
+        #8 to reviewer-2: APPROVE (#9)
+
+        want:
+        a implementer: not cleared to merge: approved under the operator's go-ahead #1, but #3 to reviewer-2 was replaced by #6 at another commit
+        #2 to reviewer, round #2: APPROVE (#4)
+        #3 to reviewer-2, round #2: CHANGES (#5), then replaced by #6 at another commit
+        #8 to reviewer-2: APPROVE (#9)
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.237s
+FAIL
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH44 ./cmd/handoff
+--- FAIL: TestH44ADamagedTitleStaysOnItsMarkedLine (0.57s)
+    h44_test.go:162: a title with \n:
+        "  2026-12-21 21:20  UNVERIFIED #1 request W1 implementer → reviewer: first\nsecond @ 26be2b011342\n"
+    h44_test.go:162: a title with \r:
+        "  2026-12-21 21:20  UNVERIFIED #1 request W1 implementer → reviewer: first\rsecond @ 26be2b011342\n"
+    h44_test.go:162: a title with \r\n:
+        "  2026-12-21 21:20  UNVERIFIED #1 request W1 implementer → reviewer: first\r\nsecond @ 26be2b011342\n"
+    h44_test.go:162: a title with \u2028:
+        "  2026-12-21 21:20  UNVERIFIED #1 request W1 implementer → reviewer: first\u2028second @ 26be2b011342\n"
+    h44_test.go:162: a title with \u001b[2K:
+        "  2026-12-21 21:20  UNVERIFIED #1 request W1 implementer → reviewer: first\x1b[2Ksecond @ 26be2b011342\n"
+--- FAIL: TestH44LogShowsOlderWorkStillToMerge (0.64s)
+    h44_test.go:176: log, A to merge and B in review:
+        W1 @ beb6bd14942f, from implementer: not approved; waits for reviewer
+          #4 to reviewer: not picked up yet
+
+        Entries (UTC):
+          2026-12-21 21:20  #1 request W1 implementer → reviewer: W1 work @ 26be2b011342
+          2026-12-21 21:20  #2 reply W1 reviewer → implementer: APPROVE on #1 @ 26be2b011342
+          2026-12-21 21:20  #3 decision W1 operator → implementer: approve #1
+          2026-12-21 21:20  #4 request W1 implementer → reviewer: W1 work @ beb6bd14942f
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	1.361s
+FAIL

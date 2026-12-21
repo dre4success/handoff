@@ -1,0 +1,12 @@
+# H43's tests against main's brief.go and cmds.go (68d19f8), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T20:56:39Z, in a copy of 2ea2cc2. The command is followed by what it printed, shortened where it says so.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH43 ./cmd/handoff
+--- FAIL: TestH43TheReviewersBriefSaysWhenToRemoveItsWorktree (0.58s)
+    h43_test.go:86: the reviewer's brief lacks the worktree line:
+        (the brief, cut here to its two lines about requests; the test binary's path is shortened to "handoff")
+        - A request to you: `handoff claim --as reviewer <id>`, review exactly the commit it names in a temporary worktree, then `handoff reply --as reviewer <id> --verdict APPROVE|CHANGES|QUESTION --commit <that sha> --body <file>`.
+        - A withdraw of a request to you: its requester no longer wants it answered. Stop reviewing it; nothing is owed on it.
+--- FAIL: TestH43TheBriefNamesWhatItsGoAheadApproved (1.22s)
+    h43_test.go:59: after go-ahead #6 the brief says " Approved under it so far: W1 (#2, #3).", want " Nothing approved under it yet; 1 item since 2026-12-21, under an earlier one."
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	2.377s
+FAIL

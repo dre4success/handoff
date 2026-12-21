@@ -1,0 +1,28 @@
+# H45's first two tests against main's code (ea08e82), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:30:16Z, in a copy; the others read names main lacks. Lines are cut at 300 characters.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH45 ./cmd/handoff
+--- FAIL: TestH45ACorrectionShowsBeforeTheSessionActs (0.49s)
+    h45_test.go:51: the fyi, whole: exit 2
+        handoff: new for reviewer:
+        #1 fyi - operator → reviewer: Build it out and install it, on the device that is connected, and tell the othe…
+        Read each with `handoff show <id>` and act on it as your brief says. Listening starts again when your turn ends.
+--- FAIL: TestH45OnlyItsOwnSessionSeesIt (0.53s)
+    h45_test.go:105: the reviewer's inbox:
+        inbox for reviewer
+
+        needs my review:
+          (none)
+
+        being reviewed by me:
+          (none)
+
+        needs my response:
+          (none)
+
+        awaiting the operator:
+          (none)
+
+        gone quiet:
+          (none)
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	1.121s
+FAIL

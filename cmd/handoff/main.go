@@ -47,6 +47,7 @@ const usage = `usage: handoff [command] [flags]
   inbox   [--for role] [--quiet]
   wait    [--for role] [--timeout 25m] [--emit]
   show    <id>
+  log     <item>                how an item stands, then every entry on it, a line each
   brief   [--for role]          an agent's duty, its loop and what waits for it
   role    [<role>]              in an agent's session: take the role the operator gave it, or show it
   settings claude|codex|antigravity [--global | --as <role>]   settings that keep a CLI's sessions
@@ -105,6 +106,12 @@ type app struct {
 	// Antigravity names its session on stdin, and may leave
 	// ANTIGRAVITY_CONVERSATION_ID unset (reviewer-3, #710).
 	hookCLI string
+	// acts is the role the command resolved for itself, if it did. With
+	// --for it resolves none, and as is what its --as named.
+	acts, as string
+	// hookOf is the session a hook runs for, as its stdin names it: its
+	// environment may name another, or none (the reviewer, #1012).
+	hookOf *session
 }
 
 // cli is the CLI of the session this command runs for: as its hook's input
@@ -149,7 +156,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	cmds := map[string]func([]string) (int, error){
 		"init": a.cmdInit, "post": a.cmdPost, "claim": a.cmdClaim, "reply": a.cmdReply,
 		"note": a.cmdNote, "decide": a.cmdDecide, "fyi": a.cmdFyi, "away": a.cmdAway, "back": a.cmdBack, "inbox": a.cmdInbox, "wait": a.cmdWait,
-		"show": a.cmdShow, "repair": a.cmdRepair, popupCmd: a.cmdPopup,
+		"show": a.cmdShow, "log": a.cmdLog, "repair": a.cmdRepair, popupCmd: a.cmdPopup,
 		"brief": a.cmdBrief, "hook": a.cmdHook, "settings": a.cmdSettings, "role": a.cmdRole,
 		"roles": a.cmdRoles, "merged": a.cmdMerged, "withdraw": a.cmdWithdraw,
 	}
@@ -161,6 +168,9 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	code, err := cmd(args[1:])
 	if args[0] != "hook" && args[0] != popupCmd {
 		a.answered()
+	}
+	if !errors.Is(err, flag.ErrHelp) {
+		defer a.remind(args, err == nil)
 	}
 	switch {
 	case errors.Is(err, flag.ErrHelp):
@@ -328,6 +338,7 @@ func (a *app) roleOfSession(s session, as string) (string, bool, error) {
 	if _, ok := a.cfg.role(r); !ok {
 		return "", false, fmt.Errorf("unknown role %q; the roles are %s", r, a.roleNames())
 	}
+	a.acts = r
 	return r, given != "" && r == given, nil
 }
 

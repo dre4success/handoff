@@ -1376,6 +1376,50 @@ func approvedList(rs []*status.Request) string {
 	return strings.Join(parts, ", ")
 }
 
+// approvedUnder is what the brief says after the go-ahead it quotes: the
+// items approved under that one, by name, and how many more earlier ones
+// approved since the operator last came back. A run of go-aheads with no
+// back between them can be long, and naming all it approved read as if the
+// newest had approved it all (row 122). It is "" when none approved anything.
+func approvedUnder(st *status.Status) string {
+	var now []*status.Request
+	listed, earlier, aheads := map[string]bool{}, map[string]bool{}, map[int64]bool{}
+	all := st.ApprovedSince(st.AwaySince.ID)
+	for _, r := range all {
+		if r.GoAhead.ID == st.Away.ID {
+			now = append(now, r)
+			listed[r.Entry.Item] = true
+		}
+	}
+	// Items, not requests: a round to two reviewers is one, and one approved
+	// again under this go-ahead is already named.
+	for _, r := range all {
+		if r.GoAhead.ID != st.Away.ID && !listed[r.Entry.Item] {
+			earlier[r.Entry.Item] = true
+			aheads[r.GoAhead.ID] = true
+		}
+	}
+	since, _, _ := strings.Cut(st.AwaySince.TS, "T")
+	which := "an earlier one"
+	if len(aheads) > 1 {
+		which = "earlier ones"
+	}
+	switch n := len(earlier); {
+	case len(now) == 0 && n == 0:
+		return ""
+	case n == 0:
+		return fmt.Sprintf(" Approved under it so far: %s.", approvedList(now))
+	case len(now) == 0:
+		items := "items"
+		if n == 1 {
+			items = "item"
+		}
+		return fmt.Sprintf(" Nothing approved under it yet; %d %s since %s, under %s.", n, items, since, which)
+	default:
+		return fmt.Sprintf(" Approved under it so far: %s. %d more since %s, under %s.", approvedList(now), n, since, which)
+	}
+}
+
 // cmdBack ends the operator's go-ahead (row 96): a back entry, and an fyi
 // to every agent with a session that it has ended, in one write. It says
 // what was approved under the go-ahead, and what waits for the operator.
@@ -1413,9 +1457,9 @@ func (a *app) cmdBack(args []string) (int, error) {
 	}
 	fmt.Fprintf(a.stdout, "back (#%d): the go-ahead of #%d has ended\n", got[0].ID, away)
 	if len(approved) > 0 {
-		fmt.Fprintf(a.stdout, "approved under it while you were away: %s\n", approvedList(approved))
+		fmt.Fprintf(a.stdout, "approved while you were away: %s\n", approvedList(approved))
 	} else {
-		fmt.Fprintln(a.stdout, "nothing was approved under it")
+		fmt.Fprintln(a.stdout, "nothing was approved while you were away")
 	}
 	if waiting > 0 {
 		fmt.Fprintf(a.stdout, "waiting for your decision: %d; run handoff to decide\n", waiting)
@@ -1664,6 +1708,7 @@ func (a *app) inboxRole(forRole, as string) (string, error) {
 // inboxRoleOf is inboxRole, and says whether the role is the one the operator gave
 // the caller's session, from the same reading of its binding (row 75).
 func (a *app) inboxRoleOf(forRole, as string) (string, bool, error) {
+	a.as = as
 	if forRole == "" {
 		r, given, err := a.roleOf(as)
 		if err != nil {
@@ -1724,6 +1769,7 @@ func (a *app) cmdInbox(args []string) (int, error) {
 			fmt.Fprintf(a.stdout, "\nblocked: %s\n", line) // row 110
 		}
 	}
+	a.printUngiven(a.stdout, st, role)
 	a.printInbox(a.stdout, st, in)
 	return exitOK, nil
 }

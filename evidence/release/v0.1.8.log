@@ -1,0 +1,32 @@
+# command: the v0.1.8 release: the public commit checked in a plain clone, the push, the release page, then go install through the module proxy
+# date: 2026-12-02 08:07:15 UTC
+# by: Opus 5.5 (implementer), Claude Code, on the operator's Mac (go1.25.3)
+## the operator's go-ahead while away (#964, with the fyi #965): "implementer has one minor bug fix, after that, deploy/push, update the local handoff with the latest version"; the fix is H41, approved under it (#972, #973)
+## the name sweep, the public tree before this (local 3306070, public 337f694) against local main at a038100: 0 added lines match any pattern (name, account, home paths, other projects, email, server); a direct search of the added lines for the same found none
+## clone at v0.1.8 (git clone --no-local of the public commit before the push): c5a539a63d83d82a22c682aea754fc70f1944e97, tree 489d01bdf009dd93cd4f9648fefd0d4cec01bdff
+## local main tree: 489d01bdf009dd93cd4f9648fefd0d4cec01bdff
+## handoff version: handoff v0.1.8
+## go.mod require lines: 0
+## go vet: clean
+## gofmt -l cmd internal: []
+## go test -count=1 -race -timeout 30m ./...
+ok  	github.com/dre4success/handoff/cmd/handoff	340.958s
+ok  	github.com/dre4success/handoff/internal/awake	1.281s
+ok  	github.com/dre4success/handoff/internal/gitx	1.204s
+ok  	github.com/dre4success/handoff/internal/notify	1.375s
+ok  	github.com/dre4success/handoff/internal/record	4.058s
+ok  	github.com/dre4success/handoff/internal/status	1.217s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.818s
+## go test exit: 0
+## alerts sent: 0 (HANDOFF_TEST_NOTIFY set; its file was never written)
+## git push origin main v0.1.8, under the go-ahead: 337f694..c5a539a main, new tag v0.1.8
+## git ls-remote after the push
+c5a539a63d83d82a22c682aea754fc70f1944e97	HEAD
+c5a539a63d83d82a22c682aea754fc70f1944e97	refs/heads/main
+16700636e441a75839bcacc169edebeded84fc84	refs/tags/v0.1.8
+c5a539a63d83d82a22c682aea754fc70f1944e97	refs/tags/v0.1.8^{}
+## gh release create v0.1.8: v0.1.8 Latest
+## go install github.com/dre4success/handoff/cmd/handoff@v0.1.8, the operator's own install: handoff v0.1.8
+## go install ...@latest, with a scratch GOBIN and module cache: handoff v0.1.8
+## proxy.golang.org list: v0.1.4 v0.1.3 v0.1.7 v0.1.6 v0.1.2 v0.1.8 v0.1.0 v0.1.5 v0.1.1 

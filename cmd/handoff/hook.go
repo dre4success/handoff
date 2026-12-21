@@ -240,8 +240,8 @@ func (a *app) hookListen(args []string, in hookInput) (int, error) {
 		// tells the operator, as before (reviewer-2 and the reviewer, #563,
 		// #564).
 		if errors.Is(err, record.ErrBroken) && gave(out.String()) {
-			fmt.Fprintf(a.stderr, "handoff: new for %s:\n%sRead each with `%s show <id>` and act on it as your brief says. The record is broken after these, and the operator has been told; listening starts again when your turn ends.%s\n",
-				role, out.String(), h, wakesLeft(in)+agyWaitHint(in, h, role))
+			fmt.Fprintf(a.stderr, "handoff: new for %s:\n%s%s The record is broken after these, and the operator has been told; listening starts again when your turn ends.%s\n",
+				role, out.String(), readHint(out.String(), h), wakesLeft(in)+agyWaitHint(in, h, role))
 			return exitWake, nil
 		}
 		return exitOK, nil
@@ -252,8 +252,8 @@ func (a *app) hookListen(args []string, in hookInput) (int, error) {
 		fmt.Fprintf(a.stderr, "handoff: %sListening starts again when your turn ends.%s\n", out.String(), wakesLeft(in))
 		return exitWake, nil
 	case code == wait.ExitDelivered:
-		fmt.Fprintf(a.stderr, "handoff: new for %s:\n%sRead each with `%s show <id>` and act on it as your brief says. Listening starts again when your turn ends.%s\n",
-			role, out.String(), h, wakesLeft(in)+agyWaitHint(in, h, role))
+		fmt.Fprintf(a.stderr, "handoff: new for %s:\n%s%s Listening starts again when your turn ends.%s\n",
+			role, out.String(), readHint(out.String(), h), wakesLeft(in)+agyWaitHint(in, h, role))
 		return exitWake, nil
 	case !alive():
 		return exitOK, nil
@@ -293,7 +293,9 @@ func (a *app) hookBrief(args []string, in hookInput) (int, error) {
 		}
 		return exitOK, nil
 	}
-	a.warnOutside(a.stdout, hookSession(in), in.Transcript)
+	s := hookSession(in)
+	a.hookOf, a.acts = &s, role
+	a.warnOutside(a.stdout, s, in.Transcript)
 	if err := a.writeBrief(a.stdout, role, listenHook); err != nil {
 		fmt.Fprintf(a.stdout, "handoff: no brief: %v. Tell the operator.\n", err)
 	}

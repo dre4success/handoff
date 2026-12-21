@@ -1,0 +1,7 @@
+# What the brief says after the go-ahead it quotes, on copies of two real records, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T20:56:39Z, at 2ea2cc2. A throwaway test calls approvedUnder. The other project's item names are hidden.
+
+This project:
+    zz_test.go:23: 989 entries; before, 62 characters; after, 91: Approved under it so far: H42 (#984, #985). 1 more since 2026-12-02, under an earlier one.
+
+The project the field notes come from:
+    zz_test.go:23: 3274 entries; before, 1741 characters; after, 118: Approved under it so far: <item> (#3238, #3239), <item> (#3267, #3268). 52 more since 2026-12-01, under earlier ones.

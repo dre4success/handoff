@@ -102,10 +102,7 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 		// A session started while the operator is away learns of the
 		// go-ahead here, since only sessions running then were told (row 96).
 		fmt.Fprintf(w, "The operator is away (#%d, since %s). Their go-ahead: \"%s\" Read it all with `%s show %d`.", g.ID, g.TS, firstLine(g.Body), h, g.ID)
-		if done := st.ApprovedSince(st.AwaySince.ID); len(done) > 0 {
-			fmt.Fprintf(w, " Approved under it so far: %s.", approvedList(done))
-		}
-		fmt.Fprintln(w)
+		fmt.Fprintln(w, approvedUnder(st))
 	}
 	fmt.Fprintln(w)
 	// With no hooks, a Claude Code session waits in the background. Codex
@@ -163,11 +160,13 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 		fmt.Fprintf(w, "Rules: never edit .handoff/ by hand. Never merge, push or deploy without the operator's decision.\n")
 		return nil
 	}
-	fmt.Fprintf(w, "\nWhen something arrives, read it with `%s show <id>`, then:\n", h)
+	fmt.Fprintf(w, "\nWhen something arrives, read it with `%s show <id>`, then act as below. An fyi comes whole, unless it ends in \"…\".\n", h)
 	if rc.Reviews {
 		fmt.Fprintf(w, "- A request to you: `%s claim --as %s <id>`, review exactly the commit it names in a temporary worktree, then `%s reply --as %s <id> --verdict APPROVE|CHANGES|QUESTION --commit <that sha> --body <file>`.\n", h, role, h, role)
 		// Row 118.
 		fmt.Fprintf(w, "- A withdraw of a request to you: its requester no longer wants it answered. Stop reviewing it; nothing is owed on it.\n")
+		// Row 122.
+		fmt.Fprintf(w, "- Remove your temporary worktree once you're done with a review, as after your APPROVE. After a CHANGES or QUESTION it can stay for the next round.\n")
 	}
 	fmt.Fprintf(w, "- A reply to your request: on CHANGES or QUESTION, fix or answer, then post again (`%s post --as %s ... --supersedes <id>`, or to several reviewers `--supersedes <id>,<id>`, one for each). On APPROVE, the operator decides; wait for the decision. An APPROVE while another reviewer of the same commit is still at it reaches you with the next thing you must act on, or after 30 minutes.\n", h, role)
 	if asks && len(reviewers) > 1 {
@@ -191,7 +190,7 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 	// it is taken as that, no more and no less. It asks for no answer through
 	// handoff, which would only reach the operator as an alert; the operator
 	// reads the session (rows 92, 94).
-	fmt.Fprintf(w, "- An fyi from the operator, to every agent with a session: take it as the operator's word, as if said in this session, and act on it. Don't answer it through handoff; anything to say, say in this session.\n")
+	fmt.Fprintf(w, "- An fyi from the operator, to every agent with a session: take it as the operator's word, as if said in this session, and act on it. Don't answer it through handoff; anything to say, say in this session. Before you pass one on, or do anything on one that is hard to undo, run `%s inbox`: it shows what the operator has sent since, such as a correction, that you haven't been given.\n", h)
 	fmt.Fprintf(w, "- A note to you: answer with `%s note --as %s --to <role> --re <id> --body <file>`.", h, role)
 	if asks {
 		fmt.Fprint(w, " If it has findings on work you haven't asked about, fix them, then ask for a review.")
@@ -245,9 +244,16 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 		// in inboxes and alert the operator as quiet (row 118).
 		fmt.Fprintf(w, "To withdraw a request of yours that no longer needs an answer, such as one still open once its item is merged, or on work the operator dropped: `%s withdraw --as %s <request>`. A request withdrawn keeps the go-ahead off its item until that reviewer is asked again: the operator decides it.\n", h, role)
 	}
+	// Row 123.
+	fmt.Fprintf(w, "To see how an item stands and every entry on it: `%s log <item>`.", h)
+	if rc.Reviews {
+		fmt.Fprint(w, " It shows the other reviewers' verdicts too, so reply to a request before you run it on that item.")
+	}
+	fmt.Fprintln(w)
 	fmt.Fprintf(w, "To ask the operator about an item: `%s note --as %s --to operator --item <item> --title \"<question>\" --body <file>`.\n", h, role)
 	fmt.Fprintf(w, "Rules: never edit .handoff/ by hand. Never merge, push or deploy without the operator's decision. A claim is not an approval.\n")
 	fmt.Fprintf(w, "\nWaiting for you now (inbox for %s):\n", role)
+	a.printUngiven(w, st, role)
 	a.printInbox(w, st, st.Inbox(role))
 	return nil
 }

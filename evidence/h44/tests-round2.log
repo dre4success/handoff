@@ -1,0 +1,23 @@
+# H44 round 2 tests, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T21:26:09Z, on branch h44-log at 66f96c6. Split as tests.log says, each part started with SIGINT restored.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ the split run
+timing tests in 4 groups 52s; load test 0s; the rest, with internal/... 232s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+together: 242 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 263 tests in the source, 263 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.298s
+ok  	github.com/dre4success/handoff/internal/gitx	1.198s
+ok  	github.com/dre4success/handoff/internal/notify	1.282s
+ok  	github.com/dre4success/handoff/internal/record	3.945s
+ok  	github.com/dre4success/handoff/internal/status	1.203s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.670s
+exit 0
