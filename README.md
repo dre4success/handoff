@@ -28,7 +28,7 @@ claude --model fable    # you're the reviewer
 
 ## Deciding
 
-Choose **Approve**, **Deny** or **Later** in the pop-up, or run `handoff` in the project.
+Choose **Approve**, **Deny** or **Later** in the pop-up, or run `handoff` in the project. It also shows what is in review and who it waits for.
 
 You also get a notification when:
 
@@ -46,7 +46,7 @@ In your own terminal in the project:
 handoff away "Merge when the reviewers approve."
 ```
 
-Every agent is told. Until you run `handoff back`, an item counts as approved by you once every reviewer it went to approves the same commit. You get a notification instead of a pop-up. handoff doesn't read your message; that one rule is all it applies. If the reviewers approve different commits, you're asked. `handoff back` lists what was approved.
+Every agent is told. Until you run `handoff back`, an item counts as approved by you once every reviewer it went to approves the same commit. You get a notification instead of a pop-up. To decide sooner yourself, find the request's number with `handoff log <item>`, then run `handoff decide <number> --approve` or `--deny`. handoff doesn't read your message; that one rule is all it applies. If the reviewers approve different commits, you're asked. `handoff back` lists what was approved, and whether each is in your main branch yet.
 
 A request to one reviewer needs only that reviewer's approval. If you want two approvals, ask the implementer to request both reviews together, before you go.
 
@@ -75,14 +75,16 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 | `roles add <role>…` | Adds roles |
 | `post`, `claim`, `reply`, `note` | Ask for a review, take one on, give a verdict, say anything else |
 | `withdraw <id>` | Withdraws a request no one needs to answer |
+| `merged <item> <commit>` | Records approved work merged by a squash or rebase |
 | `decide <item>` | Approve or deny at a terminal; `--deny` also holds approved work |
 | `fyi "<message>"` | Tells every agent at once |
 | `away "<go-ahead>"`, `back` | Approve in advance while you're away, and stop |
-| `inbox`, `wait`, `show <id>`, `brief` | Read what's waiting |
+| `log <item>`, `show <id>` | How an item stands, with its history; one entry in full |
+| `inbox`, `wait`, `brief` | Read what's waiting |
 | `repair` | Fixes the record after a crash |
 | `version` | Shows the version installed |
 
-`handoff help` lists every flag.
+`handoff help` lists every flag, your commands first.
 
 ## More
 

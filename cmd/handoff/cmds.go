@@ -1436,7 +1436,7 @@ func (a *app) cmdBack(args []string) (int, error) {
 	var told, sessions, idle []string
 	var warnings []string
 	var away int64
-	var approved []*status.Request
+	var approved []*status.Outcome
 	var waiting int
 	got, err := a.store.AppendAll(func(snap *record.Snapshot) ([]*record.Entry, error) {
 		told, sessions, idle = a.sessions() // under the lock, as fyi reads it (the reviewer, #451)
@@ -1446,7 +1446,7 @@ func (a *app) cmdBack(args []string) (int, error) {
 			return nil, errors.New("you aren't away; nothing written")
 		}
 		away = st.Away.ID
-		approved = st.ApprovedSince(st.AwaySince.ID)
+		approved = st.Outcomes(st.AwaySince.ID)
 		waiting = len(st.Inbox(status.Operator).AwaitingOperator)
 		body := fmt.Sprintf("The operator is back: the go-ahead of #%d has ended. On an APPROVE, wait for the operator's decision again.", away)
 		back := &record.Entry{Kind: "back", From: status.Operator, Re: away, Body: "Back."}
@@ -1457,7 +1457,11 @@ func (a *app) cmdBack(args []string) (int, error) {
 	}
 	fmt.Fprintf(a.stdout, "back (#%d): the go-ahead of #%d has ended\n", got[0].ID, away)
 	if len(approved) > 0 {
-		fmt.Fprintf(a.stdout, "approved while you were away: %s\n", approvedList(approved))
+		// Git is asked only now, so that nothing it does stops back (H49).
+		fmt.Fprintln(a.stdout, "approved while you were away:")
+		for _, o := range approved {
+			fmt.Fprintf(a.stdout, "  %s\n", a.outcome(o))
+		}
 	} else {
 		fmt.Fprintln(a.stdout, "nothing was approved while you were away")
 	}
@@ -1550,8 +1554,8 @@ func (a *app) writeDecision(id int64, decision, body string) (record.Entry, bool
 }
 
 // cmdHome is handoff on its own, in a project. For the operator it lists what waits
-// for a decision and what has gone quiet, and at a terminal asks about each
-// decision in turn. In an agent's session it is that role's inbox.
+// for a decision, what is in review and what has gone quiet, and at a terminal asks
+// about each decision in turn. In an agent's session it is that role's inbox.
 func (a *app) cmdHome() (int, error) {
 	if role := os.Getenv("HANDOFF_ROLE"); role != "" && role != status.Operator {
 		return a.cmdInbox(nil)
@@ -1574,7 +1578,12 @@ func (a *app) cmdHome() (int, error) {
 	}
 	a.warn(snap)
 	st := a.status(snap)
-	waiting := st.Inbox(status.Operator).AwaitingOperator
+	// Only what needs a decision now: under a go-ahead, an APPROVE that waits
+	// for the rest of its review is in the lines of what is in review (H48).
+	needed := func(st *status.Status) []*status.Target {
+		return slices.DeleteFunc(st.Inbox(status.Operator).AwaitingOperator, func(t *status.Target) bool { return !st.NeedsDecision(t) })
+	}
+	waiting := needed(st)
 	if g := st.Away; g != nil {
 		fmt.Fprintf(a.stdout, "You're away (#%d, since %s), with this go-ahead: %s\nRun handoff back to end it.\n", g.ID, g.TS, firstLine(g.Body))
 		if len(waiting) == 0 {
@@ -1586,8 +1595,10 @@ func (a *app) cmdHome() (int, error) {
 	}
 	atTerminal := term.IsTerminal(a.stdin)
 	in := bufio.NewReader(a.stdin)
+	asked := map[int64]bool{}
 	for _, t := range waiting {
 		a.describe(st, t)
+		asked[t.Entry.ID] = true
 		if !atTerminal {
 			continue
 		}
@@ -1609,6 +1620,31 @@ func (a *app) cmdHome() (int, error) {
 	}
 	if len(waiting) > 0 && !atTerminal {
 		fmt.Fprintln(a.stdout, "\nRun handoff in a terminal to decide.")
+	}
+	if len(waiting) > 0 && atTerminal {
+		// The rest is as the record stands now, with what was just decided
+		// and whatever came meanwhile (the reviewer, #1072).
+		testPause("decided") // for tests: held before the record is read again
+		if snap, err = a.store.Load(); err != nil {
+			return 0, err
+		}
+		st = a.status(snap)
+		// What wasn't asked about came since, or was left when the input
+		// ended.
+		rest := slices.DeleteFunc(needed(st), func(t *status.Target) bool { return asked[t.Entry.ID] })
+		if len(rest) > 0 {
+			fmt.Fprintf(a.stdout, "\nnot asked about yet; run handoff again to decide:\n")
+			for _, t := range rest {
+				a.describe(st, t) // whole, as what a round lacks is said nowhere else (the reviewer, #1078)
+			}
+		}
+	}
+	// What is in review, whatever else needs a decision (H48).
+	if lines := st.InReview(time.Now()); len(lines) > 0 {
+		fmt.Fprintf(a.stdout, "\nin review:\n")
+		for _, l := range lines {
+			fmt.Fprintf(a.stdout, "  %s\n", l)
+		}
 	}
 	// A role's session that can't take its work, or hasn't listened for
 	// longer than quiet_after (row 110). A healthy session doesn't listen

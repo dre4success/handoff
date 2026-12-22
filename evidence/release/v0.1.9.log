@@ -1,0 +1,38 @@
+# command: the v0.1.9 release: the public commit tested in a plain clone, the push, the release page, then go install through the module proxy
+# date: 2026-12-21 22:08:32 UTC
+# by: Opus 5.6 (implementer), Claude Code, on the operator's Mac (go1.25.3)
+## the operator, in chat: "once H45 is merged, push and update the local handoff"
+## the name sweep, the public tree before this (local a038100, public c5a539a) against local main at 85a8a93: 0 added lines match any pattern (name, account, home paths, other projects, email, server), with five newer project names added to the patterns; a direct search of the added lines found none
+## clone at v0.1.9 (git clone --no-local of the public commit before the push): cd0d5dd7f363a5ad1a7eda6b5540df9c43ab0e84, tree ce915636450a493f07d7acd2ae104b87be07b640
+## local main tree: ce915636450a493f07d7acd2ae104b87be07b640
+## handoff version: handoff v0.1.9
+## go.mod require lines: 0
+## go vet: clean
+## gofmt -l cmd internal: []
+## every test under -race, split as evidence/h45/tests-round2.log says
+timing tests in 4 groups 43s; load test 0s; the rest in 3 part(s), with internal/... 182s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 83 passed, 0 failed, 0 skipped, 0 races, exit 0
+q2: 84 passed, 0 failed, 0 skipped, 0 races, exit 0
+q3: 84 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 273 tests in the source, 273 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.376s
+ok  	github.com/dre4success/handoff/internal/gitx	1.251s
+ok  	github.com/dre4success/handoff/internal/notify	1.343s
+ok  	github.com/dre4success/handoff/internal/record	4.846s
+ok  	github.com/dre4success/handoff/internal/status	1.212s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.909s
+exit 0
+## alerts sent: 0 (HANDOFF_TEST_NOTIFY set; its file was never written)
+## git push origin main v0.1.9: c5a539a..cd0d5dd main, new tag v0.1.9
+## git ls-remote after the push
+cd0d5dd7f363a5ad1a7eda6b5540df9c43ab0e84	HEAD
+cd0d5dd7f363a5ad1a7eda6b5540df9c43ab0e84	refs/heads/main
+af037b46c2e4f7f75172194f3a5b23d03dfbe906	refs/tags/v0.1.9
+cd0d5dd7f363a5ad1a7eda6b5540df9c43ab0e84	refs/tags/v0.1.9^{}
+## gh release create v0.1.9: v0.1.9 Latest
+## go install github.com/dre4success/handoff/cmd/handoff@v0.1.9, the operator's own install: handoff v0.1.9

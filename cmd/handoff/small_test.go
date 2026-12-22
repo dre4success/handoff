@@ -63,8 +63,8 @@ func TestH34p4AnUnknownRoleSaysHowToAddIt(t *testing.T) {
 func TestH34p4UsageListsAntigravity(t *testing.T) {
 	t.Parallel()
 	r := newRepo(t)
-	if res := r.run(t, "", "", nil, "help"); !strings.Contains(res.err, "settings claude|codex|antigravity") || !strings.Contains(res.err, "(Antigravity\n          takes no --as)") {
-		t.Fatalf("usage:\n%s", res.err)
+	if res := r.run(t, "", "", nil, "help"); !strings.Contains(res.out, "settings claude|codex|antigravity") || !strings.Contains(res.out, "(Antigravity\n          takes no --as)") {
+		t.Fatalf("usage:\n%s", res.out)
 	}
 }
 

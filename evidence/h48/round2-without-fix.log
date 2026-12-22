@@ -1,0 +1,42 @@
+# H48 round 2's tests against round 1's code (5006429), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:03:59Z, in a copy. One call in review_test.go is spelled as round 1 has it (w.underWay).
+
+$ go test -count=1 -run TestH48Home ./cmd/handoff
+--- FAIL: TestH48HomeAfterDeciding (0.96s)
+    h48_test.go:47: after denying #1:
+
+        #1 request W1 implementer → reviewer: x @ 63696488bdf0
+          #3 reply W1 reviewer → implementer: APPROVE on #1 @ 63696488bdf0
+          on W1: reviewer-2 hasn't picked up #2
+        Approve, deny or skip? [a/d/s] d
+        Note (optional):
+        posted #4 decision W1 operator → implementer: deny #1
+
+        in review:
+          W1: APPROVE from reviewer; waits for you and reviewer-2 (last activity 0 s ago)
+--- FAIL: TestH48HomeShowsACutRound (0.97s)
+    h48_test.go:62: handoff:
+        Nothing needs your decision.
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	2.595s
+FAIL
+
+$ go test -count=1 -run TestH48 ./internal/status
+--- FAIL: TestH48ACutRoundWithNothingLive (0.00s)
+    review_test.go:118: after #2, in review:
+
+        want:
+        W1: the round #1 to reviewer and reviewer-2 has no request to reviewer-2; waits for implementer to post the same again (last activity 1 min ago)
+    review_test.go:118: after #3, in review:
+
+        want:
+        W1: the round #1 to reviewer and reviewer-2 has no request to reviewer-2; waits for implementer to post the same again (last activity 1 min ago)
+--- FAIL: TestH48ADecisionIsActivity (0.00s)
+    review_test.go:138: in review: ["W1: waits for reviewer-2 (last activity 3 days ago)"]
+--- FAIL: TestH48AgreesWithLog (0.01s)
+    review_test.go:211: the round #2 is shown 0 times:
+        #1 away
+        #2 round implementer→reviewer @a
+        #3 withdraw  on #2
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.204s
+FAIL

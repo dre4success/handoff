@@ -7,6 +7,7 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -279,6 +280,8 @@ func Compute(entries []record.Entry) *Status {
 			// (row 118); anything else is recorded and changes nothing.
 			if r, ok := s.requests[e.Re]; ok && e.From == r.Entry.From && r.Withdrawable() {
 				r.State, r.WithdrawnBy, r.Last = Withdrawn, &entries[i], e
+				// It can leave the rest approved, by the operator (H49).
+				s.noteAuthorized(r)
 			}
 		case "fyi":
 			if k := (fyiKey{e.To, e.Re}); e.From == Operator && e.Re != 0 && s.fyis[k].id == 0 {
@@ -404,6 +407,20 @@ func (s *Status) cover(item string, by *record.Entry) {
 	}
 	for _, r := range live {
 		r.State, r.GoAhead, r.CoveredAt, r.CoveredBy = Decided, s.Away, by.ID, by
+	}
+	for _, r := range live {
+		if s.approvalAt(item, r.Entry.From, r.Entry.Commit) == nil || slices.ContainsFunc(s.weighed(item, r.Entry.From, r.Entry.Commit),
+			func(o *Request) bool { return o.State == Withdrawn }) {
+			// Not every reviewer asked approved the work there, as when the
+			// operator denied a request on it, or one was withdrawn and its
+			// reviewer asked again only elsewhere: never told as approved
+			// while the inbox won't list it to merge. The operator decides
+			// (H46; the reviewer, #1049).
+			for _, r := range live {
+				r.State, r.GoAhead, r.CoveredAt, r.CoveredBy = AwaitingOperator, nil, 0, nil
+			}
+			return
+		}
 	}
 	for _, r := range live {
 		s.noteAuthorized(r)
@@ -533,6 +550,131 @@ func (s *Status) ApprovedSince(since int64) []*Request {
 		}
 	}
 	return out
+}
+
+// Outcome is one approval under a go-ahead, and what the record says became
+// of the work since, until its next approval under one. Whether its commit is
+// in main is the caller's to ask git (H49).
+type Outcome struct {
+	Item, From, Commit string
+	Requests           []*Request    // approved under the go-ahead, in order
+	Held, Merged       *record.Entry // the operator's last hold, and its requester's last record of a merge
+	Next               bool          // approved again there under a go-ahead: that approval's own line has the rest
+	Again              bool          // approved again after both, by the operator's own decision
+	Asked              bool          // asked about again after all of these, and not approved as the record is now
+	at                 int64         // the entry that completed it
+}
+
+// Outcomes are the approvals under a go-ahead from the away entry since on, in
+// order. Each is one approval, not one item or one commit: work can be
+// approved, held, then asked again and approved at the same commit. What came
+// after goes by the work, not by the requests the go-ahead approved: the
+// operator can approve it again by hand, then hold that, and no other line
+// would say so (the reviewer, #1090).
+func (s *Status) Outcomes(since int64) []*Outcome {
+	type key struct {
+		by int64
+		workAt
+	}
+	var out []*Outcome
+	byKey := map[key]*Outcome{}
+	for _, r := range s.ApprovedSince(since) {
+		k := key{r.CoveredAt, workAt{r.Entry.Item, r.Entry.From, r.Entry.Commit}}
+		o := byKey[k]
+		if o == nil {
+			o = &Outcome{Item: k.item, From: k.from, Commit: k.commit, at: r.CoveredAt}
+			byKey[k] = o
+			out = append(out, o)
+		}
+		o.Requests = append(o.Requests, r)
+	}
+	for _, o := range out {
+		work := workAt{o.Item, o.From, o.Commit}
+		until := int64(math.MaxInt64)
+		for _, n := range out {
+			if (workAt{n.Item, n.From, n.Commit}) == work && n.at > o.at && n.at < until {
+				o.Next, until = true, n.at
+			}
+		}
+		latest := func(to **record.Entry, e *record.Entry) {
+			if e != nil && e.ID > o.at && e.ID < until && (*to == nil || e.ID > (*to).ID) {
+				*to = e
+			}
+		}
+		for _, r := range s.Requests {
+			if (workAt{r.Entry.Item, r.Entry.From, r.Entry.Commit}) == work {
+				latest(&o.Held, r.Held)
+				latest(&o.Merged, r.Merged)
+			}
+		}
+		ended := o.Held
+		if ended == nil || o.Merged != nil && o.Merged.ID > ended.ID {
+			ended = o.Merged
+		}
+		if o.Next {
+			continue
+		}
+		o.Again = ended != nil && s.authorized[work] > ended.ID
+		last := max(o.at, s.authorized[work])
+		if ended != nil {
+			last = max(last, ended.ID)
+		}
+		o.Asked = s.approvalAt(o.Item, o.From, o.Commit) == nil && slices.ContainsFunc(s.Requests, func(r *Request) bool {
+			return (workAt{r.Entry.Item, r.Entry.From, r.Entry.Commit}) == work && r.Entry.ID > last
+		})
+	}
+	return out
+}
+
+// Text says what became of the approval, with git's answer to whether its
+// commit is in main, the branch named, or why git couldn't tell. A merge
+// recorded is its requester's word, and said apart from what git says.
+func (o *Outcome) Text(main string, in bool, err error) string {
+	var parts []string
+	if o.Held != nil {
+		parts = append(parts, fmt.Sprintf("held by you (#%d)", o.Held.ID))
+	}
+	if o.Merged != nil {
+		parts = append(parts, fmt.Sprintf("recorded by %s as merged, as %.12s (#%d)", o.Merged.From, o.Merged.Commit, o.Merged.ID))
+	}
+	held, ended := o.Held != nil, len(parts) > 0 // held, or ended either way, and so left
+	if len(parts) == 2 {
+		if held = o.Held.ID > o.Merged.ID; held {
+			slices.Reverse(parts) // in the order they came
+		}
+	}
+	if o.Next || o.Again {
+		parts, held, ended = append(parts, "approved again"), false, false
+	}
+	if o.Asked {
+		// Said before git's answer, whatever that is (the reviewer, #1096).
+		parts, held = append(parts, "asked about again, and not approved as it stands"), false
+	}
+	line := strings.Join(parts, ", then ")
+	unknown := ""
+	if err != nil {
+		unknown = fmt.Sprintf("can't tell whether it is in %s: %v", main, err)
+	}
+	switch {
+	case o.Next:
+		return line
+	case line == "" && err != nil:
+		return unknown
+	case err != nil:
+		return line + "; " + unknown
+	case line == "" && in:
+		return "in " + main
+	case held && in:
+		return line + ", but its commit is in " + main
+	case in:
+		return line + "; its commit is in " + main
+	case ended:
+		return line
+	}
+	if line != "" {
+		line += "; "
+	}
+	return line + "not in " + main + " yet"
 }
 
 func (s *Status) Request(id int64) (*Request, bool) {
@@ -737,6 +879,11 @@ func (s *Status) Alerts(now time.Time, quiet time.Duration) []Alert {
 				// commits, or a round on it is incomplete (row 106), and
 				// only the operator can decide (row 96).
 				why := fmt.Sprintf("the approvals on %s name different commits", item)
+				if live := s.liveOn(r.Entry.Item); !slices.ContainsFunc(live, func(o *Request) bool { return o.Entry.Commit != r.Entry.Commit }) {
+					if un := s.uncleared(r.Entry.Item, "you"); len(un) > 0 {
+						why = un[0] // H46
+					}
+				}
 				for _, w := range s.withdrawnOn(r.Entry.Item) {
 					why = fmt.Sprintf("%s withdrew its request #%d to %s", w.Entry.From, w.Entry.ID, w.Entry.To)
 				}
@@ -871,8 +1018,10 @@ func age(d time.Duration) string {
 		return fmt.Sprintf("%d s", int(d.Seconds()))
 	case d < 2*time.Hour:
 		return fmt.Sprintf("%d min", int(d.Minutes()))
+	case d < 48*time.Hour:
+		return fmt.Sprintf("%d h", int(d.Hours()))
 	}
-	return fmt.Sprintf("%d h", int(d.Hours()))
+	return fmt.Sprintf("%d days", int(d.Hours()/24))
 }
 
 // KindName is how a kind is shown. A round's request is stored as kind

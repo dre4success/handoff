@@ -1,0 +1,21 @@
+# A longer search with H46 round 4's code, by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:47:56Z: four seeds, 60,000 histories each.
+$ HANDOFF_TEST_SEED=21 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH46TheGoAhead ./internal/status
+=== RUN   TestH46TheGoAheadAndTheInboxAgree
+    agree_test.go:225: 104382 approved under the go-ahead, 27055 kept from it
+--- PASS: TestH46TheGoAheadAndTheInboxAgree (26.31s)
+PASS
+$ HANDOFF_TEST_SEED=22 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH46TheGoAhead ./internal/status
+=== RUN   TestH46TheGoAheadAndTheInboxAgree
+    agree_test.go:225: 103828 approved under the go-ahead, 27214 kept from it
+--- PASS: TestH46TheGoAheadAndTheInboxAgree (31.60s)
+PASS
+$ HANDOFF_TEST_SEED=31 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH46TheGoAhead ./internal/status
+=== RUN   TestH46TheGoAheadAndTheInboxAgree
+    agree_test.go:225: 104320 approved under the go-ahead, 27845 kept from it
+--- PASS: TestH46TheGoAheadAndTheInboxAgree (22.02s)
+PASS
+$ HANDOFF_TEST_SEED=32 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH46TheGoAhead ./internal/status
+=== RUN   TestH46TheGoAheadAndTheInboxAgree
+    agree_test.go:225: 104866 approved under the go-ahead, 26921 kept from it
+--- PASS: TestH46TheGoAheadAndTheInboxAgree (22.15s)
+PASS

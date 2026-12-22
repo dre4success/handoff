@@ -1,0 +1,187 @@
+# H46's tests against the code before, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:47:56Z, in copies: go test -count=1 -run 'TestH46|TestH44Approved' ./internal/status; for round 3, also -run TestH46 ./cmd/handoff.
+
+## main (85a8a93)
+--- FAIL: TestH46TheGoAheadAndTheInboxAgree (0.00s)
+    agree_test.go:222: approved under the go-ahead, though not by every reviewer asked:
+        #1 away
+        #2 round implementer→reviewer @a
+        #3 round implementer→reviewer-2 @a
+        #4 reply reviewer→implementer @a APPROVE on #2
+        #5 request implementer→reviewer-3 @a
+        #6 request implementer→reviewer-3 @a  replaces #5
+        #7 reply reviewer-3→implementer @a APPROVE on #6
+        #8 decision operator→implementer deny on #2
+        #9 request implementer→reviewer-2 @a  replaces #3
+        #10 reply reviewer-2→implementer @a CHANGES on #9
+        #11 reply reviewer-2→implementer @a APPROVE on #9
+
+        a implementer: not approved; denied by the operator (#8)
+        #2 to reviewer, round #2: APPROVE (#4), denied by the operator (#8)
+        #6 to reviewer-3: APPROVE (#7)
+        #9 to reviewer-2: APPROVE (#11)
+--- FAIL: TestH44ApprovedAndNotClearedToMerge (0.00s)
+    item_test.go:232: with reviewer-2 never back at A, W1 stands:
+        a implementer: not cleared to merge: approved under the operator's go-ahead #1, but #3 to reviewer-2 was replaced by #5 at another commit
+        #2 to reviewer, round #2: APPROVE (#9)
+        #3 to reviewer-2, round #2: CHANGES (#4), then replaced by #5 at another commit
+        #6 to reviewer-3: APPROVE (#10)
+
+        want:
+        a implementer: not approved; waits for the operator
+        #2 to reviewer, round #2: APPROVE (#9)
+        #3 to reviewer-2, round #2: CHANGES (#4), then replaced by #5 at another commit
+        #6 to reviewer-3: APPROVE (#10)
+        blocked: #3 to reviewer-2 was replaced by #5 at another commit, and reviewer-2 hasn't been asked again at this one
+--- FAIL: TestH46BackAtTheFirstCommit (0.00s)
+    item_test.go:264: withdrawn false: to merge: []
+--- FAIL: TestH46TheLatestAskOfEachReviewerCounts (0.00s)
+    item_test.go:309: denied at A: to merge [], #1 decided, #10 decided
+    item_test.go:312: denied at A: blocked by [], want "the operator denied #7 to reviewer-2 (#9)"
+    item_test.go:309: gone to B again: to merge [], #1 decided, #12 decided
+    item_test.go:312: gone to B again: blocked by [], want "#7 to reviewer-2 was replaced by #9 at another commit, and reviewer-2 hasn't been asked again at this one"
+    item_test.go:309: withdrawn, then asked at B: to merge [], #1 decided, #12 decided
+    item_test.go:312: withdrawn, then asked at B: blocked by [], want "implementer withdrew #7 to reviewer-2, who hasn't been asked again at this commit"
+--- FAIL: TestH46ALaterAskAtTheCommitCounts (0.00s)
+    item_test.go:350: withdrawn true, denied true: #1 decided, #8 decided, to merge [0x14000472320]
+    item_test.go:353: withdrawn true, denied true: blocked by [], want "the operator denied #5 to reviewer-2 (#7)"
+    item_test.go:350: withdrawn true, denied false: #1 decided, #10 decided, to merge [0x14000472640 0x140004726e0]
+    item_test.go:353: withdrawn true, denied false: blocked by [], want "#5 to reviewer-2 was replaced by #7 at another commit, and reviewer-2 hasn't been asked again at this one"
+    item_test.go:350: withdrawn false, denied true: #1 decided, #9 decided, to merge [0x14000472960]
+    item_test.go:353: withdrawn false, denied true: blocked by [], want "the operator denied #6 to reviewer-2 (#8)"
+    item_test.go:350: withdrawn false, denied false: #1 decided, #11 decided, to merge [0x14000472c80 0x14000472d20]
+    item_test.go:353: withdrawn false, denied false: blocked by [], want "#6 to reviewer-2 was replaced by #8 at another commit, and reviewer-2 hasn't been asked again at this one"
+--- FAIL: TestH46ADenialKeepsTheGoAheadOff (0.00s)
+    item_test.go:409: #3 is decided, to merge []
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.084s
+FAIL
+
+## H46's round 1 (994f785), before #1049
+--- FAIL: TestH46TheGoAheadAndTheInboxAgree (0.00s)
+    agree_test.go:222: to merge, though not approved by every reviewer asked:
+        #1 request implementer→reviewer @a
+        #2 away
+        #3 request implementer→reviewer-2 @b
+        #4 round implementer→reviewer @a  replaces #1
+        #5 round implementer→reviewer-2 @a  replaces #3
+        #6 round implementer→reviewer-3 @a
+        #7 request implementer→reviewer-3 @b  replaces #6
+        #8 request implementer→reviewer-3 @a  replaces #7
+        #9 reply reviewer-3→implementer @a APPROVE on #8
+        #10 decision operator→implementer deny on #8
+        #11 reply reviewer→implementer @a APPROVE on #4
+        #12 request implementer→reviewer-2 @a  replaces #5
+        #13 reply reviewer-2→implementer @a APPROVE on #12
+
+        a implementer: approved under the operator's go-ahead #2
+        #4 to reviewer, round #4: APPROVE (#11)
+        #12 to reviewer-2: APPROVE (#13)
+--- FAIL: TestH46TheLatestAskOfEachReviewerCounts (0.00s)
+    item_test.go:309: denied at A: to merge [0x14000294f00], #1 decided, #10 decided
+    item_test.go:312: denied at A: blocked by [], want "the operator denied #7 to reviewer-2 (#9)"
+    item_test.go:309: gone to B again: to merge [0x140002952c0], #1 decided, #12 decided
+    item_test.go:312: gone to B again: blocked by [], want "#7 to reviewer-2 was replaced by #9 at another commit, and reviewer-2 hasn't been asked again at this one"
+    item_test.go:309: withdrawn, then asked at B: to merge [0x14000295720], #1 decided, #12 decided
+    item_test.go:312: withdrawn, then asked at B: blocked by [], want "implementer withdrew #7 to reviewer-2, who hasn't been asked again at this commit"
+--- FAIL: TestH46ALaterAskAtTheCommitCounts (0.00s)
+    item_test.go:350: withdrawn true, denied true: #1 decided, #8 decided, to merge [0x14000295b80]
+    item_test.go:353: withdrawn true, denied true: blocked by [], want "the operator denied #5 to reviewer-2 (#7)"
+    item_test.go:350: withdrawn true, denied false: #1 decided, #10 decided, to merge [0x140002c40a0 0x140002c4140]
+    item_test.go:353: withdrawn true, denied false: blocked by [], want "#5 to reviewer-2 was replaced by #7 at another commit, and reviewer-2 hasn't been asked again at this one"
+    item_test.go:350: withdrawn false, denied true: #1 decided, #9 decided, to merge [0x140002c4500]
+    item_test.go:353: withdrawn false, denied true: blocked by [], want "the operator denied #6 to reviewer-2 (#8)"
+    item_test.go:350: withdrawn false, denied false: #1 decided, #11 decided, to merge [0x140002c4960 0x140002c4a00]
+    item_test.go:353: withdrawn false, denied false: blocked by [], want "#6 to reviewer-2 was replaced by #8 at another commit, and reviewer-2 hasn't been asked again at this one"
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.088s
+FAIL
+
+## H46's round 2 (8895508), before #1054 and #1055
+--- FAIL: TestH46TheGoAheadAndTheInboxAgree (0.79s)
+    agree_test.go:222: to merge, though not approved by every reviewer asked:
+        #1 round implementer→reviewer @b
+        #2 round implementer→reviewer-2 @b
+        #3 round implementer→reviewer-3 @b
+        #4 withdraw  on #3
+        #5 withdraw  on #1
+        #6 reply reviewer-2→implementer @b APPROVE on #2
+        #7 request implementer→reviewer-3 @a
+        #8 request implementer→reviewer-3 @b  replaces #7
+        #9 request implementer→reviewer-3 @a  replaces #8
+        #10 away
+        #11 reply reviewer-3→implementer @a APPROVE on #9
+        #12 decision operator→implementer deny on #9
+        #13 request implementer→reviewer @b
+        #14 reply reviewer→implementer @b APPROVE on #13
+
+        b implementer: approved under the operator's go-ahead #10
+        #1 to reviewer, round #1: withdrawn by implementer (#5)
+        #2 to reviewer-2, round #1: APPROVE (#6)
+        #3 to reviewer-3, round #1: withdrawn by implementer (#4)
+        #13 to reviewer: APPROVE (#14)
+--- FAIL: TestH46ALaterAskAtTheCommitCounts (0.00s)
+    item_test.go:350: withdrawn true, denied true: #1 decided, #8 decided, to merge [0x140000c8780]
+    item_test.go:353: withdrawn true, denied true: blocked by [], want "the operator denied #5 to reviewer-2 (#7)"
+    item_test.go:350: withdrawn true, denied false: #1 decided, #10 decided, to merge [0x140000c8be0 0x140000c8c80]
+    item_test.go:353: withdrawn true, denied false: blocked by [], want "#5 to reviewer-2 was replaced by #7 at another commit, and reviewer-2 hasn't been asked again at this one"
+    item_test.go:350: withdrawn false, denied true: #1 decided, #9 decided, to merge [0x140000c9040]
+    item_test.go:353: withdrawn false, denied true: blocked by [], want "the operator denied #6 to reviewer-2 (#8)"
+    item_test.go:350: withdrawn false, denied false: #1 decided, #11 decided, to merge [0x140000c94a0 0x140000c9540]
+    item_test.go:353: withdrawn false, denied false: blocked by [], want "#6 to reviewer-2 was replaced by #8 at another commit, and reviewer-2 hasn't been asked again at this one"
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.875s
+FAIL
+
+## H46's round 3 (85d312d), before #1061
+--- FAIL: TestH46TheGoAheadAndTheInboxAgree (0.14s)
+    agree_test.go:222: to merge, though not approved by every reviewer asked:
+        #1 request implementer→reviewer-2 @a
+        #2 request implementer→reviewer-3 @a
+        #3 reply reviewer-2→implementer @a APPROVE on #1
+        #4 reply reviewer-3→implementer @a APPROVE on #2
+        #5 request implementer→reviewer-3 @a  replaces #2
+        #6 reply reviewer-3→implementer @a APPROVE on #5
+        #7 request implementer→reviewer @a
+        #8 request implementer→reviewer-2 @a  replaces #1
+        #9 request implementer→reviewer-3 @a  replaces #5
+        #10 reply reviewer-2→implementer @a CHANGES on #8
+        #11 reply reviewer→implementer @a APPROVE on #7
+        #12 round implementer→reviewer @a  replaces #7
+        #13 round implementer→reviewer-2 @a  replaces #8
+        #14 reply reviewer-3→implementer @a APPROVE on #9
+        #15 withdraw  on #13
+        #16 withdraw  on #12
+        #17 reply reviewer-2→implementer @a APPROVE on #8
+        #18 decision operator→implementer approve on #9
+
+        a implementer: approved by the operator (#18)
+        #9 to reviewer-3: APPROVE (#14), approved by the operator (#18)
+        #12 to reviewer, round #12: withdrawn by implementer (#16)
+        #13 to reviewer-2, round #12: withdrawn by implementer (#15)
+        blocked: the round #12 to reviewer, reviewer-2 and reviewer-3 has no request to reviewer-3
+        blocked: implementer withdrew its request #12 to reviewer, who hasn't been asked again
+        blocked: implementer withdrew its request #13 to reviewer-2, who hasn't been asked again
+--- FAIL: TestH46ALiveRequestUnderACutRoundCounts (0.00s)
+    item_test.go:374: #1 answered, to merge [0x140000f9cc0]
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.225s
+FAIL
+--- FAIL: TestH46ACutRoundHidesNoChanges (0.77s)
+    h46_test.go:26: log:
+        W1 @ 30d5802b3810, from implementer: approved by the operator (#5)
+          #2 to reviewer-2, round #1: APPROVE (#4), approved by the operator (#5)
+          #6 to reviewer, round #6: withdrawn by implementer (#7)
+        A go-ahead can't approve W1 as it stands: the round #6 to reviewer, reviewer-2 and reviewer-3 has no request to reviewer-2 or reviewer-3
+        A go-ahead can't approve W1 as it stands: implementer withdrew its request #6 to reviewer, who hasn't been asked again
+
+        Entries (UTC):
+          2026-12-21 22:47  #1 request W1 implementer → reviewer: x @ 30d5802b3810
+          2026-12-21 22:47  #2 request W1 implementer → reviewer-2: x @ 30d5802b3810
+          2026-12-21 22:47  #3 reply W1 reviewer → implementer: CHANGES on #1 @ 30d5802b3810
+          2026-12-21 22:47  #4 reply W1 reviewer-2 → implementer: APPROVE on #2 @ 30d5802b3810
+          2026-12-21 22:47  #5 decision W1 operator → implementer: approve #2
+          2026-12-21 22:47  #6 request W1 implementer → reviewer: W1 work @ 30d5802b3810 (supersedes #1)
+          2026-12-21 22:47  #7 withdraw W1 implementer → reviewer: withdrew #6
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	1.658s
+FAIL

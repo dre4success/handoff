@@ -1,0 +1,12 @@
+# H50 round 2's tests against round 1's code (a7d59c4), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:55:09Z, in a copy. Lines are cut at 160 characters.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH50 ./cmd/handoff
+--- FAIL: TestH50HelpAskedForGoesToStdout (1.40s)
+    h50_test.go:72: [nonsense --help]: exit 0, stdout "usage: handoff [command] [flags]\n\nFor you, the operator:\n\n  (none)  in a project: what waits for your
+    h50_test.go:72: [decied -h]: exit 0, stdout "usage: handoff [command] [flags]\n\nFor you, the operator:\n\n  (none)  in a project: what waits for your decis
+    h50_test.go:72: [decied -help]: exit 0, stdout "usage: handoff [command] [flags]\n\nFor you, the operator:\n\n  (none)  in a project: what waits for your de
+    h50_test.go:79: [fyi -h is a flag]: exit 0, stdout "usage: handoff [command] [flags]\n\nFor you, the operator:\n\n  (none)  in a project", stderr ""
+    h50_test.go:79: [away --help please]: exit 0, stdout "usage: handoff [command] [flags]\n\nFor you, the operator:\n\n  (none)  in a project", stderr ""
+    h50_test.go:79: [back --help extra]: exit 0, stdout "usage: handoff [command] [flags]\n\nFor you, the operator:\n\n  (none)  in a project", stderr ""
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	2.055s
+FAIL

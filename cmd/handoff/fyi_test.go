@@ -100,8 +100,8 @@ func TestH26FyiIsTheOperatorsAlone(t *testing.T) {
 	if n := len(r.snap(t).Entries); n != 0 {
 		t.Fatalf("%d entries after refusals, want none", n)
 	}
-	if res := r.h(t, "", "fyi", "--help"); res.code != 0 || !strings.Contains(res.err, "  fyi     \"<message>\"") {
-		t.Fatalf("fyi --help: exit %d\n%s", res.code, res.err)
+	if res := r.h(t, "", "fyi", "--help"); res.code != 0 || !strings.Contains(res.out, "  fyi     \"<message>\"") {
+		t.Fatalf("fyi --help: exit %d\n%s", res.code, res.out)
 	}
 	// decide's refusal in a session still names the pop-up.
 	r.refusedIn(t, impl, "decide is the operator's, in a terminal of the operator's own or the pop-up, never in an agent's session", "decide", "W1", "--approve")
@@ -226,7 +226,7 @@ func TestH27TellIsNowFyi(t *testing.T) {
 	if n := len(r.snap(t).Entries); n != 0 {
 		t.Fatalf("%d entries after tell, want none", n)
 	}
-	if res := r.h(t, "", "--help"); strings.Contains(res.err, "tell    ") || !strings.Contains(res.err, "decide, fyi, away, back, and handoff on its own") {
-		t.Fatalf("the usage still names tell:\n%s", res.err)
+	if res := r.h(t, "", "--help"); strings.Contains(res.out, "tell    ") || !strings.Contains(res.out, "decide, fyi, away, back, and handoff on its own") {
+		t.Fatalf("the usage still names tell:\n%s", res.out)
 	}
 }

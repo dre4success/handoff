@@ -1,0 +1,59 @@
+# H50's tests against main's code (5cc7ab7), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:49:19Z, in a copy. Lines are cut at 160 characters, and the old help text is left out.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH50 ./cmd/handoff
+--- FAIL: TestH50HelpPutsTheOperatorFirst (0.00s)
+    h50_test.go:34: the help:
+--- FAIL: TestH50HelpAskedForGoesToStdout (0.63s)
+    h50_test.go:64: [help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's decisio
+    h50_test.go:64: [-h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's decision;
+    h50_test.go:64: [-help]: exit 2, 0 bytes on stdout, stderr "handoff: unknown command \"-help\"\n\nusage: handoff [command] [flags]\n\n  (none)  in a project
+    h50_test.go:64: [--help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's decis
+    h50_test.go:64: [post --item W1 --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the o
+    h50_test.go:64: [init -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [init --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [post -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [post --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [claim -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's dec
+    h50_test.go:64: [claim --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [reply -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's dec
+    h50_test.go:64: [reply --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [note -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [note --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [decide -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's de
+    h50_test.go:64: [decide --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator'
+    h50_test.go:64: [fyi -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's decis
+    h50_test.go:64: [fyi --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's d
+    h50_test.go:64: [away -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [away --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [back -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [back --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [inbox -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's dec
+    h50_test.go:64: [inbox --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [wait -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [wait --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [show -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [show --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [log -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's decis
+    h50_test.go:64: [log --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's d
+    h50_test.go:64: [repair -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's de
+    h50_test.go:64: [repair --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator'
+    h50_test.go:64: [brief -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's dec
+    h50_test.go:64: [brief --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [hook -h]: exit 2, 0 bytes on stdout, stderr "handoff hook: unknown hook \"-h\"; want listen, brief or notify\n"
+    h50_test.go:64: [hook --help]: exit 2, 0 bytes on stdout, stderr "handoff hook: unknown hook \"--help\"; want listen, brief or notify\n"
+    h50_test.go:64: [settings -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [settings --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operato
+    h50_test.go:64: [role -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [role --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [roles -h]: exit 2, 0 bytes on stdout, stderr "handoff roles: roles needs add: handoff roles add <role>...\n"
+    h50_test.go:64: [roles --help]: exit 2, 0 bytes on stdout, stderr "handoff roles: roles needs add: handoff roles add <role>...\n"
+    h50_test.go:64: [merged -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's de
+    h50_test.go:64: [merged --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator'
+    h50_test.go:64: [withdraw -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+    h50_test.go:64: [withdraw --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operato
+    h50_test.go:64: [version -h]: exit 0, 16 bytes on stdout, stderr ""
+    h50_test.go:64: [version --help]: exit 0, 16 bytes on stdout, stderr ""
+    h50_test.go:64: [help -h]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's deci
+    h50_test.go:64: [help --help]: exit 0, 0 bytes on stdout, stderr "usage: handoff [command] [flags]\n\n  (none)  in a project: what waits for the operator's
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	1.331s
+FAIL

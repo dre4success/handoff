@@ -1,0 +1,14 @@
+# Every request in the operator's own handoff records, 11 projects, replayed from copies under main's rules and H46's round 4, by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:47:56Z. The projects aren't named. For each request: its state, the go-ahead it is approved under, and whether its work is approved to merge.
+rec0 entries=1049 requests=290
+rec1 entries=181 requests=60
+rec2 entries=80 requests=5
+rec3 entries=101 requests=19
+rec4 entries=222 requests=56
+rec5 entries=91 requests=22
+rec6 entries=3282 requests=600
+rec7 entries=748 requests=164
+rec8 entries=159 requests=44
+rec9 entries=94 requests=22
+rec10 entries=759 requests=201
+requests: 1483
+that differ: 0

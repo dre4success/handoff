@@ -1,0 +1,23 @@
+# H49's tests against main's code, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:21:34Z, in a copy.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH49 ./cmd/handoff
+--- FAIL: TestH49BackWhenGitCantTell (3.04s)
+    h49_test.go:75: back: <nil>
+        back (#6): the go-ahead of #1 has ended
+        approved while you were away: W1 (#2, #3)
+        not told, no session: implementer, reviewer, reviewer-2
+--- FAIL: TestH49BackSaysWhatBecameOfEachApproval (14.48s)
+    h49_test.go:55: back: <nil>
+        back (#30): the go-ahead of #1 has ended
+        approved while you were away: W3 (#2, #3), W1 (#7, #8, #11, #12, #16, #17), W2 (#20, #21), W4 (#25, #26)
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want:
+          W3 @ 11b07a5b251d from implementer (#2, #3): held by you (#6), but its commit is in main
+          W1 @ 11b07a5b251d from implementer (#7, #8): in main
+          W1 @ 6450d52f41d9 from implementer (#11, #12): held by you (#15), then approved again
+          W1 @ 6450d52f41d9 from implementer (#16, #17): not in main yet
+          W2 @ 6450d52f41d9 from implementer (#20, #21): held by you (#24)
+          W4 @ 6450d52f41d9 from implementer (#25, #26): recorded by implementer as merged, as 11b07a5b251d (#29)
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	17.794s
+FAIL

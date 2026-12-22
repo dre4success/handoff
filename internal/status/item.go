@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/dre4success/handoff/internal/record"
 )
@@ -58,7 +59,7 @@ func (s *Status) WorkOn(item string) []*Work {
 		ap := s.approvalAt(item, k.from, k.commit)
 		now := live[k] || !hasLive[k.from] && latest[k.from] == k
 		if now || ap != nil {
-			w := &Work{From: k.from, Commit: k.commit, Requests: s.standing(item, k.from, k.commit), Live: live[k],
+			w := &Work{From: k.from, Commit: k.commit, Requests: s.weighed(item, k.from, k.commit), Live: live[k],
 				Approval: ap, Older: !now, decide: s.Away == nil || !s.stillReviewed(item)}
 			for _, r := range w.Requests {
 				if r.Held != nil {
@@ -70,37 +71,6 @@ func (s *Status) WorkOn(item string) []*Work {
 			}
 			out = append(out, w)
 		}
-	}
-	return out
-}
-
-// standing lists the requests from one requester on one item at one commit
-// that approvalAt weighs: an ask that ended whole before the latest was
-// posted is left out, and so is a request asked again at the same commit. One
-// superseded at another commit stays, as approvalAt then finds the work went
-// on, and approves none of it (the reviewer, #1000).
-func (s *Status) standing(item, from, commit string) []*Request {
-	asks := map[int64][]*Request{}
-	var latest int64
-	var all []*Request
-	for _, r := range s.Requests {
-		if r.Entry.Item == item && r.Entry.From == from && r.Entry.Commit == commit {
-			a := askOf(r)
-			asks[a] = append(asks[a], r)
-			latest = max(latest, a)
-			all = append(all, r)
-		}
-	}
-	var out []*Request
-	for _, r := range all {
-		a := askOf(r)
-		if a != latest && askEnded(asks[a], latest) {
-			continue
-		}
-		if by, ok := s.requests[r.SupersededBy]; r.State == Superseded && ok && by.Entry.Commit == commit {
-			continue
-		}
-		out = append(out, r)
 	}
 	return out
 }
@@ -177,7 +147,7 @@ func (r *Request) Line() string {
 func (w *Work) Standing() string {
 	var decisions []*record.Entry
 	var goAhead *record.Entry
-	var denied, waits, stale []string
+	var denied, stale []string
 	undecided := false
 	for _, r := range w.Requests {
 		switch {
@@ -188,26 +158,17 @@ func (w *Work) Standing() string {
 		case r.Decision != nil:
 			denied = append(denied, fmt.Sprintf("#%d", r.Decision.ID))
 		}
-		who := ""
 		switch r.State {
-		case Open, Claimed:
-			who = r.Entry.To
-		case Answered:
-			who = r.Entry.From
 		case AwaitingOperator:
-			if undecided = true; w.decide {
-				who = "the operator"
-			}
+			undecided = true
 		case Superseded:
 			stale = append(stale, fmt.Sprintf("#%d to %s was replaced by #%d at another commit", r.Entry.ID, r.Entry.To, r.SupersededBy))
 		}
 		if rd := r.Round; rd != nil && rd.Pending() && !slices.Contains(stale, rd.MissingText()) {
 			stale = append(stale, rd.MissingText())
 		}
-		if who != "" && !slices.Contains(waits, who) {
-			waits = append(waits, who)
-		}
 	}
+	waits := w.waitsFor("the operator")
 	switch {
 	case w.Approval != nil:
 		return "approved " + w.Approval.How()
@@ -231,10 +192,154 @@ func (w *Work) Standing() string {
 	return "not approved; withdrawn by " + w.From
 }
 
+// waitsFor lists who the work waits for: a reviewer still to answer, its
+// requester who owes a response, and the operator, by the name given, when a
+// decision is needed now.
+func (w *Work) waitsFor(operator string) []string {
+	var out []string
+	for _, r := range w.Requests {
+		who := ""
+		switch {
+		case r.State == Open || r.State == Claimed:
+			who = r.Entry.To
+		case r.State == Answered:
+			who = r.Entry.From
+		case r.State == AwaitingOperator && w.decide:
+			who = operator
+		}
+		if who != "" && !slices.Contains(out, who) {
+			out = append(out, who)
+		}
+	}
+	return out
+}
+
+// NeedsDecision says whether what awaits the operator needs a decision now.
+// Under a go-ahead an APPROVE doesn't while the rest of the item's review may
+// yet complete it, as Alerts tells them; they can still decide it (H48).
+func (s *Status) NeedsDecision(t *Target) bool {
+	return t.Request == nil || s.Away == nil || !s.stillReviewed(t.Entry.Item)
+}
+
+// InReview says, a line for each piece of work under way, which verdicts
+// stand on it, who it waits for and when the record last saw anything on it,
+// for the operator. It leaves out work that waits for nobody but them, which
+// is listed as needing a decision. A round cut short has a line of its own
+// when no other names it, as once all that was written of it has ended: its
+// requester still has to complete it, and can post nothing else on the item
+// (the reviewer, #1072). A line never says anyone is working, which the record
+// can't know (H48).
+func (s *Status) InReview(now time.Time) []string {
+	var out []string
+	var items []string
+	for _, r := range s.Requests {
+		if r.live() && !slices.Contains(items, r.Entry.Item) {
+			items = append(items, r.Entry.Item)
+		}
+	}
+	for _, item := range items {
+		var works []*Work
+		for _, w := range s.WorkOn(item) {
+			if w.Live {
+				works = append(works, w)
+			}
+		}
+		for _, w := range works {
+			name := orDash(item)
+			if slices.ContainsFunc(works, func(o *Work) bool { return o.Commit != w.Commit }) {
+				name += fmt.Sprintf(" @ %.12s", w.Commit)
+			}
+			if slices.ContainsFunc(works, func(o *Work) bool { return o.From != w.From }) {
+				name += ", from " + w.From
+			}
+			if line := s.underWay(w, now); line != "" {
+				out = append(out, name+": "+line)
+			}
+		}
+	}
+	for _, rd := range s.Rounds {
+		missing := rd.MissingText()
+		if !rd.Pending() || slices.ContainsFunc(out, func(l string) bool { return strings.Contains(l, missing) }) {
+			continue
+		}
+		var of []*Request
+		for _, r := range s.Requests {
+			if r.Entry.Round == rd.ID {
+				of = append(of, r)
+			}
+		}
+		if slices.ContainsFunc(of, func(r *Request) bool { return r.State == AwaitingOperator }) {
+			continue // the operator is asked about that one, with what the round lacks
+		}
+		next := fmt.Sprintf("waits for %s to post the same again", rd.From)
+		if rd.Broken() {
+			next = "only you can sort it out"
+		}
+		out = append(out, fmt.Sprintf("%s: %s; %s%s", orDash(rd.Item), missing, next, lastActivity(of, now)))
+	}
+	return out
+}
+
+// lastActivity says when the record last saw anything on the requests, the
+// operator's decisions among them, as " (last activity 5 min ago)". Request.Last
+// leaves those out, since it times how long an agent has been quiet.
+func lastActivity(rs []*Request, now time.Time) string {
+	var last record.Entry
+	for _, r := range rs {
+		for _, e := range []*record.Entry{&r.Last, r.Decision, r.Held, r.Merged} {
+			if e != nil && e.ID > last.ID {
+				last = *e
+			}
+		}
+	}
+	t, err := time.Parse(time.RFC3339, last.TS)
+	if err != nil || t.After(now) {
+		return ""
+	}
+	return fmt.Sprintf(" (last activity %s ago)", age(now.Sub(t)))
+}
+
+// underWay is the work's line in InReview, or "" when all that is live on it
+// needs the operator now.
+func (s *Status) underWay(w *Work, now time.Time) string {
+	var said, rounds []string
+	others := false
+	for _, r := range w.Requests {
+		if rd := r.Round; rd != nil && rd.Pending() && !slices.Contains(rounds, rd.MissingText()) {
+			rounds = append(rounds, rd.MissingText())
+		}
+		if !r.live() {
+			continue
+		}
+		others = others || r.State != AwaitingOperator || !w.decide
+		if r.State == Answered || r.State == AwaitingOperator {
+			said = append(said, r.Verdict.Verdict+" from "+r.Entry.To)
+		}
+	}
+	if !others {
+		return ""
+	}
+	parts := rounds
+	if len(said) > 0 {
+		parts = append(parts, strings.Join(said, ", "))
+	}
+	waits := "waits for the item's other requests"
+	if who := w.waitsFor("you"); len(who) > 0 {
+		waits = "waits for " + and(who)
+	}
+	var on []*Request // everything asked there, history too
+	for _, r := range s.Requests {
+		if r.Entry.Item == w.Requests[0].Entry.Item && r.Entry.From == w.From && r.Entry.Commit == w.Commit {
+			on = append(on, r)
+		}
+	}
+	return strings.Join(append(parts, waits), "; ") + lastActivity(on, now)
+}
+
 // GoAheadBlocks says why a go-ahead can't approve an item as it stands, even
 // once every reviewer asked approves: for an item with something in review or
 // awaiting the operator, or with a round that is incomplete or broken. It is
-// what cover and roundBlocks check, in words. A withdrawal on an item that is
+// what cover, roundBlocks and approvalAt check, in words. A withdrawal on an item that is
 // done blocks nothing any more, so it isn't named.
 func (s *Status) GoAheadBlocks(item string) []string {
 	live := s.liveOn(item)
@@ -242,11 +347,9 @@ func (s *Status) GoAheadBlocks(item string) []string {
 		return nil
 	}
 	var out []string
-	for _, r := range live {
-		if r.Entry.Commit != live[0].Entry.Commit {
-			out = append(out, "its live requests name different commits")
-			break
-		}
+	split := slices.ContainsFunc(live, func(r *Request) bool { return r.Entry.Commit != live[0].Entry.Commit })
+	if split {
+		out = append(out, "its live requests name different commits")
 	}
 	for _, rd := range s.Rounds {
 		switch {
@@ -257,8 +360,44 @@ func (s *Status) GoAheadBlocks(item string) []string {
 			out = append(out, fmt.Sprintf("the operator denied a request of the round #%d, which leaves its panel smaller than it asked", rd.ID))
 		}
 	}
+	if !split {
+		out = append(out, s.uncleared(item, "the operator")...)
+	}
 	for _, r := range s.withdrawnOn(item) {
 		out = append(out, fmt.Sprintf("%s withdrew its request #%d to %s, who hasn't been asked again", r.Entry.From, r.Entry.ID, r.Entry.To))
+	}
+	return out
+}
+
+// uncleared says what, besides a round or a withdrawal, keeps approvalAt from
+// clearing the live work on an item once all of it is approved: a request
+// there that the operator denied, or one replaced at another commit whose
+// reviewer hasn't been asked again at this one (H46). operator is how to name
+// them. The item's live requests are at one commit.
+func (s *Status) uncleared(item, operator string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, l := range s.liveOn(item) {
+		if seen[l.Entry.From] {
+			continue
+		}
+		seen[l.Entry.From] = true
+		for _, r := range s.weighed(item, l.Entry.From, l.Entry.Commit) {
+			switch id := r.Entry.ID; {
+			case r.State == Withdrawn && !slices.Contains(s.withdrawnOn(item), r):
+				out = append(out, fmt.Sprintf("%s withdrew #%d to %s, who hasn't been asked again at this commit", r.Entry.From, id, r.Entry.To))
+			case r.live() || r.State == Withdrawn || r.Round != nil && (r.Round.Pending() || r.Round.shrunk()):
+				// It may yet be approved, or is named above or below.
+			case r.State == Superseded:
+				out = append(out, fmt.Sprintf("#%d to %s was replaced by #%d at another commit, and %s hasn't been asked again at this one", id, r.Entry.To, r.SupersededBy, r.Entry.To))
+			case r.Held != nil:
+				out = append(out, fmt.Sprintf("%s held #%d to %s (#%d)", operator, id, r.Entry.To, r.Held.ID))
+			case r.Merged != nil:
+				out = append(out, fmt.Sprintf("#%d to %s was recorded as merged (#%d)", id, r.Entry.To, r.Merged.ID))
+			case !approved(r):
+				out = append(out, fmt.Sprintf("%s denied #%d to %s (#%d)", operator, id, r.Entry.To, r.Decision.ID))
+			}
+		}
 	}
 	return out
 }

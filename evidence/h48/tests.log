@@ -1,0 +1,23 @@
+# H48 tests, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:59:35Z, on branch h48-in-review at d633520. The race suite is split as evidence/h45/tests-round2.log says.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ the split run
+timing tests in 4 groups 47s; load test 0s; the rest in 1 part(s), with internal/... 287s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 253 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 275 tests in the source, 275 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.336s
+ok  	github.com/dre4success/handoff/internal/gitx	1.215s
+ok  	github.com/dre4success/handoff/internal/notify	1.387s
+ok  	github.com/dre4success/handoff/internal/record	5.838s
+ok  	github.com/dre4success/handoff/internal/status	10.294s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.102s
+exit 0

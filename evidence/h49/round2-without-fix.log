@@ -1,0 +1,43 @@
+# H49 round 2's tests against round 1's code (2731737), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:30:42Z, in a copy. The tests of Outcome.Text and of the agreement with log use what is new in round 2, so aren't here.
+
+$ go test -count=1 -run TestH49 ./cmd/handoff
+--- FAIL: TestH49BackARecordedMergeAndGit (1.99s)
+    h49_test.go:130: main gone true: back: <nil>
+        back (#7): the go-ahead of #1 has ended
+        approved while you were away:
+          W1 @ 0e45b0ec6386 from implementer (#2, #3): recorded by implementer as merged, as 2943c8520aae (#6)
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want   W1 @ 0e45b0ec6386 from implementer (#2, #3): recorded by implementer as merged, as 2943c8520aae (#6); can't tell whether it is in main:
+    h49_test.go:130: main gone false: back: <nil>
+        back (#7): the go-ahead of #1 has ended
+        approved while you were away:
+          W1 @ 74508413fd83 from implementer (#2, #3): in main
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want   W1 @ 74508413fd83 from implementer (#2, #3): recorded by implementer as merged, as bcc0a775cc38 (#6); its commit is in main
+--- FAIL: TestH49BackAfterAnApprovalByHand (2.33s)
+    h49_test.go:106: held again true: back: <nil>
+        back (#13): the go-ahead of #1 has ended
+        approved while you were away:
+          W1 @ 2943c8520aae from implementer (#2, #3): held by you (#6), then approved again
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want   W1 @ 2943c8520aae from implementer (#2, #3): held by you (#12)
+    h49_test.go:106: held again false: back: <nil>
+        back (#12): the go-ahead of #1 has ended
+        approved while you were away:
+          W1 @ bcc0a775cc38 from implementer (#2, #3): held by you (#6), then approved again
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want   W1 @ bcc0a775cc38 from implementer (#2, #3): held by you (#6), then approved again; its commit is in main
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	3.882s
+FAIL
+
+$ go test -count=1 -run TestH49 ./internal/status
+--- FAIL: TestH49AWithdrawalCanCompleteAnApproval (0.00s)
+    outcome_test.go:27: to merge [0x1400007ebe0], held [0x1400007ec80]
+FAIL
+FAIL	github.com/dre4success/handoff/internal/status	0.195s
+FAIL

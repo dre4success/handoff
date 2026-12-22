@@ -1,0 +1,21 @@
+# H49 round 3's end-to-end tests against round 2's code (9271e9c), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:40:27Z, in a copy.
+
+$ go test -count=1 -run TestH49 ./cmd/handoff
+--- FAIL: TestH49BackWhenAskedAgainSince (4.48s)
+    h49_test.go:137: main gone true: back: <nil>
+        back (#14): the go-ahead of #1 has ended
+        approved while you were away:
+          W1 @ e47c1d575d64 from implementer (#2, #3): held by you (#6), then approved again; can't tell whether it is in main: git merge-base --is-ancestor e47c1d575d64 refs/heads/main: fatal: Not a valid object name refs/heads/main
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want   W1 @ e47c1d575d64 from implementer (#2, #3): held by you (#6), then approved again, then asked about again, and not approved as it stands; can't tell whether it is in main:
+    h49_test.go:137: main gone false: back: <nil>
+        back (#14): the go-ahead of #1 has ended
+        approved while you were away:
+          W1 @ 4782a5f83ac8 from implementer (#2, #3): held by you (#6), then approved again; its commit is in main
+        not told, no session: implementer, reviewer, reviewer-2
+
+        want   W1 @ 4782a5f83ac8 from implementer (#2, #3): held by you (#6), then approved again, then asked about again, and not approved as it stands; its commit is in main
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	6.834s
+FAIL

@@ -148,6 +148,19 @@ func (a *app) printToMerge(w interface{ Write([]byte) (int, error) }, title stri
 	}
 }
 
+// outcome is what became of one approval, a line of what back says (H49).
+func (a *app) outcome(o *status.Outcome) string {
+	var ids []string
+	for _, r := range o.Requests {
+		ids = append(ids, fmt.Sprintf("#%d", r.Entry.ID))
+	}
+	in, err := false, error(nil)
+	if !o.Next { // else the next line on the work has git's answer
+		in, err = gitx.IsAncestor(a.repoRoot(), o.Commit, a.mainRef())
+	}
+	return fmt.Sprintf("%s @ %.12s from %s (%s): %s", orDash(o.Item), o.Commit, o.From, strings.Join(ids, ", "), o.Text(a.cfg.Main, in, err))
+}
+
 // recordedMerges are, for the operator's view, the merges a requester
 // recorded in the last week whose approved commit git doesn't see in main:
 // handoff took the requester's word for them (row 108).

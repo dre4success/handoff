@@ -1,0 +1,21 @@
+# A longer search with H49 round 2's code, by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:30:42Z: four seeds, 60,000 histories each.
+$ HANDOFF_TEST_SEED=1 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH49OutcomesAgree ./internal/status
+=== RUN   TestH49OutcomesAgreeWithLog
+    outcome_test.go:76: met map[again:23 held:1696 merged:1669 next:98161 not:121489 not approved:163022]
+--- PASS: TestH49OutcomesAgreeWithLog (64.49s)
+PASS
+$ HANDOFF_TEST_SEED=2 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH49OutcomesAgree ./internal/status
+=== RUN   TestH49OutcomesAgreeWithLog
+    outcome_test.go:76: met map[again:47 held:1812 merged:1827 next:100922 not:121652 not approved:163481]
+--- PASS: TestH49OutcomesAgreeWithLog (64.91s)
+PASS
+$ HANDOFF_TEST_SEED=3 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH49OutcomesAgree ./internal/status
+=== RUN   TestH49OutcomesAgreeWithLog
+    outcome_test.go:76: met map[again:25 held:1780 merged:1809 next:99283 not:122297 not approved:164655]
+--- PASS: TestH49OutcomesAgreeWithLog (64.54s)
+PASS
+$ HANDOFF_TEST_SEED=4 HANDOFF_TEST_HISTORIES=60000 go test -v -count=1 -run TestH49OutcomesAgree ./internal/status
+=== RUN   TestH49OutcomesAgreeWithLog
+    outcome_test.go:76: met map[again:25 held:1736 merged:1660 next:98484 not:121689 not approved:163192]
+--- PASS: TestH49OutcomesAgreeWithLog (64.00s)
+PASS

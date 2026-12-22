@@ -1,0 +1,23 @@
+# H46 round 4 tests, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:53:45Z, on branch h46-cover-agrees at fe13771. The race suite is split as evidence/h45/tests-round2.log says.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ the split run
+timing tests in 4 groups 48s; load test 0s; the rest in 1 part(s), with internal/... 286s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 252 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 274 tests in the source, 274 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.433s
+ok  	github.com/dre4success/handoff/internal/gitx	1.328s
+ok  	github.com/dre4success/handoff/internal/notify	1.446s
+ok  	github.com/dre4success/handoff/internal/record	7.761s
+ok  	github.com/dre4success/handoff/internal/status	29.408s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.975s
+exit 0

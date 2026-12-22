@@ -1,6 +1,7 @@
 package status
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -214,25 +215,208 @@ func TestH44WhoItWaitsFor(t *testing.T) {
 	}
 }
 
-// The reviewer's sequence in #1000: a round at A, one of it asked again at B
-// and then back at A. The go-ahead records the APPROVEs, and approvalAt clears
-// nothing, since the round's request was replaced at another commit. log
-// says both, and lists nothing as approved.
+// Work that the operator approved, though one of its requests went on to
+// another commit and never came back, isn't cleared to merge, and says why.
+// The go-ahead never approves it (H46).
 func TestH44ApprovedAndNotClearedToMerge(t *testing.T) {
 	b := &builder{}
 	b.away(Operator)
 	one, two := b.round(commitA)
-	b.verdict("W1", "reviewer", one, "APPROVE", commitA)
 	b.verdict("W1", "reviewer-2", two, "CHANGES", commitA)
 	atB := b.to("W1", "reviewer-2", commitB, two)
-	b.verdict("W1", "reviewer-2", atB, "CHANGES", commitB)
-	back := b.to("W1", "reviewer-2", commitA, atB)
-	b.verdict("W1", "reviewer-2", back, "APPROVE", commitA)
+	third := b.to("W1", "reviewer-3", commitA, 0)
+	b.verdict("W1", "reviewer-2", atB, "APPROVE", commitB)
+	b.decide(atB, "deny")
+	b.verdict("W1", "reviewer", one, "APPROVE", commitA)
+	b.verdict("W1", "reviewer-3", third, "APPROVE", commitA)
+	b.stands(t, "with reviewer-2 never back at A", commitA[:1]+" implementer: not approved; waits for the operator",
+		"#2 to reviewer, round #2: APPROVE (#9)", "#3 to reviewer-2, round #2: CHANGES (#4), then replaced by #5 at another commit", "#6 to reviewer-3: APPROVE (#10)",
+		"blocked: #3 to reviewer-2 was replaced by #5 at another commit, and reviewer-2 hasn't been asked again at this one")
+	b.decide(one, "approve")
+	b.decide(third, "approve")
 	if aps := Compute(b.entries).Approvals(0); len(aps) != 0 {
 		t.Fatalf("to merge: %+v", aps[0])
 	}
-	b.stands(t, "back at A", commitA[:1]+" implementer: not cleared to merge: approved under the operator's go-ahead #1, but #3 to reviewer-2 was replaced by #6 at another commit",
-		"#2 to reviewer, round #2: APPROVE (#4)", "#3 to reviewer-2, round #2: CHANGES (#5), then replaced by #6 at another commit", "#8 to reviewer-2: APPROVE (#9)")
+	b.stands(t, "approved by the operator", commitA[:1]+" implementer: not cleared to merge: approved by the operator (#11, #12), but #3 to reviewer-2 was replaced by #5 at another commit",
+		"#2 to reviewer, round #2: APPROVE (#9), approved by the operator (#11)", "#3 to reviewer-2, round #2: CHANGES (#4), then replaced by #5 at another commit", "#6 to reviewer-3: APPROVE (#10), approved by the operator (#12)")
+}
+
+// Work that went to B and came back to A, where every reviewer now approves
+// it, is approved and to merge: whether the request at B was replaced at A,
+// or withdrawn and asked afresh there (H46; the reviewer, #1000).
+func TestH46BackAtTheFirstCommit(t *testing.T) {
+	for _, withdraw := range []bool{false, true} {
+		b := &builder{}
+		b.away(Operator)
+		one, two := b.round(commitA)
+		b.verdict("W1", "reviewer", one, "APPROVE", commitA)
+		b.verdict("W1", "reviewer-2", two, "CHANGES", commitA)
+		atB := b.to("W1", "reviewer-2", commitB, two)
+		if withdraw {
+			b.add(record.Entry{Kind: "withdraw", Item: "W1", From: "implementer", Re: atB})
+			atB = 0
+		} else {
+			b.verdict("W1", "reviewer-2", atB, "CHANGES", commitB)
+		}
+		back := b.to("W1", "reviewer-2", commitA, atB)
+		b.verdict("W1", "reviewer-2", back, "APPROVE", commitA)
+		if aps := Compute(b.entries).Approvals(0); len(aps) != 1 || aps[0].Commit != commitA || aps[0].GoAhead == nil {
+			t.Fatalf("withdrawn %v: to merge: %+v", withdraw, aps)
+		}
+		b.stands(t, "back at A", commitA[:1]+" implementer: approved under the operator's go-ahead #1",
+			"#2 to reviewer, round #2: APPROVE (#4)", "#8 to reviewer-2: APPROVE (#9)")
+	}
+}
+
+// A reviewer asked again is weighed by that request, even once it has ended:
+// while the first of a round is pending, the second's approval, back at A, is
+// denied, or moves off to B again. A third reviewer's APPROVE then clears
+// nothing, by the operator or the go-ahead (the reviewer, #1049).
+func TestH46TheLatestAskOfEachReviewerCounts(t *testing.T) {
+	for _, c := range []struct {
+		name, why string
+		end       func(b *builder, back int64)
+	}{
+		{"denied at A", "the operator denied #7 to reviewer-2 (#9)", func(b *builder, back int64) {
+			b.verdict("W1", "reviewer-2", back, "APPROVE", commitA)
+			b.decide(back, "deny")
+		}},
+		{"gone to B again", "#7 to reviewer-2 was replaced by #9 at another commit, and reviewer-2 hasn't been asked again at this one", func(b *builder, back int64) {
+			b.verdict("W1", "reviewer-2", back, "CHANGES", commitA)
+			atB := b.to("W1", "reviewer-2", commitB, back)
+			b.verdict("W1", "reviewer-2", atB, "APPROVE", commitB)
+			b.decide(atB, "deny")
+		}},
+		{"withdrawn, then asked at B", "implementer withdrew #7 to reviewer-2, who hasn't been asked again at this commit", func(b *builder, back int64) {
+			b.add(record.Entry{Kind: "withdraw", Item: "W1", From: "implementer", Re: back})
+			atB := b.to("W1", "reviewer-2", commitB, 0)
+			b.verdict("W1", "reviewer-2", atB, "APPROVE", commitB)
+			b.decide(atB, "deny")
+		}},
+	} {
+		b := &builder{}
+		one, two := b.round(commitA)
+		b.verdict("W1", "reviewer", one, "APPROVE", commitA)
+		b.verdict("W1", "reviewer-2", two, "CHANGES", commitA)
+		atB := b.to("W1", "reviewer-2", commitB, two)
+		b.verdict("W1", "reviewer-2", atB, "CHANGES", commitB)
+		c.end(b, b.to("W1", "reviewer-2", commitA, atB))
+		third := b.to("W1", "reviewer-3", commitA, 0)
+		b.away(Operator)
+		b.verdict("W1", "reviewer-3", third, "APPROVE", commitA)
+		s := Compute(b.entries)
+		if aps := s.Approvals(0); len(aps) != 0 || stateOf(t, s, one) != AwaitingOperator || stateOf(t, s, third) != AwaitingOperator {
+			t.Errorf("%s: to merge %v, #%d %s, #%d %s", c.name, aps, one, stateOf(t, s, one), third, stateOf(t, s, third))
+		}
+		if got := s.GoAheadBlocks("W1"); len(got) != 1 || got[0] != c.why {
+			t.Errorf("%s: blocked by %q, want %q", c.name, got, c.why)
+		}
+	}
+}
+
+// So too when the reviewer's request in the round wasn't replaced but
+// withdrawn, or approved by the operator, and asked again at the same commit:
+// what they were last asked there was denied, or answered with CHANGES and
+// taken to B (the reviewer and reviewer-2, #1054, #1055).
+func TestH46ALaterAskAtTheCommitCounts(t *testing.T) {
+	for _, withdraw := range []bool{true, false} {
+		for _, deny := range []bool{true, false} {
+			b := &builder{}
+			one, two := b.round(commitA)
+			b.verdict("W1", "reviewer", one, "APPROVE", commitA)
+			if withdraw {
+				b.add(record.Entry{Kind: "withdraw", Item: "W1", From: "implementer", Re: two})
+			} else {
+				b.verdict("W1", "reviewer-2", two, "APPROVE", commitA)
+				b.decide(two, "approve")
+			}
+			again := b.to("W1", "reviewer-2", commitA, 0)
+			want := ""
+			if deny {
+				b.verdict("W1", "reviewer-2", again, "APPROVE", commitA)
+				want = fmt.Sprintf("the operator denied #%d to reviewer-2 (#%d)", again, b.decide(again, "deny"))
+			} else {
+				b.verdict("W1", "reviewer-2", again, "CHANGES", commitA)
+				atB := b.to("W1", "reviewer-2", commitB, again)
+				b.verdict("W1", "reviewer-2", atB, "APPROVE", commitB)
+				b.decide(atB, "approve")
+				want = fmt.Sprintf("#%d to reviewer-2 was replaced by #%d at another commit, and reviewer-2 hasn't been asked again at this one", again, atB)
+			}
+			third := b.to("W1", "reviewer-3", commitA, 0)
+			b.verdict("W1", "reviewer-3", third, "APPROVE", commitA)
+			b.away(Operator)
+			s := Compute(b.entries)
+			if s.approvalAt("W1", "implementer", commitA) != nil || stateOf(t, s, one) != AwaitingOperator || stateOf(t, s, third) != AwaitingOperator {
+				t.Errorf("withdrawn %v, denied %v: #%d %s, #%d %s, to merge %v", withdraw, deny, one, stateOf(t, s, one), third, stateOf(t, s, third), s.Approvals(0))
+			}
+			if got := s.GoAheadBlocks("W1"); len(got) != 1 || got[0] != want {
+				t.Errorf("withdrawn %v, denied %v: blocked by %q, want %q", withdraw, deny, got, want)
+			}
+		}
+	}
+}
+
+// A request still live counts though it isn't its reviewer's latest: a round
+// to replace it was cut short, so it hasn't been, and its CHANGES stand. The
+// operator's approval of the other reviewer's clears nothing (the reviewer,
+// #1061).
+func TestH46ALiveRequestUnderACutRoundCounts(t *testing.T) {
+	b := &builder{}
+	one, two := b.round(commitA)
+	b.verdict("W1", "reviewer", one, "CHANGES", commitA)
+	b.verdict("W1", "reviewer-2", two, "APPROVE", commitA)
+	b.decide(two, "approve")
+	cut := b.add(record.Entry{Kind: "round", Item: "W1", From: "implementer", To: "reviewer", Commit: commitA, Round: 6,
+		Panel: []string{"reviewer", "reviewer-2", "reviewer-3"}, Replaces: map[string]int64{"reviewer": one}, Supersedes: one, Title: "W1"})
+	b.add(record.Entry{Kind: "withdraw", Item: "W1", From: "implementer", Re: cut})
+	s := Compute(b.entries)
+	if st := stateOf(t, s, one); st != Answered || s.approvalAt("W1", "implementer", commitA) != nil {
+		t.Fatalf("#%d %s, to merge %v", one, st, s.Approvals(0))
+	}
+	if got := standing(b); !strings.Contains(got, "not approved; waits for implementer") || !strings.Contains(got, "#1 to reviewer, round #1: CHANGES (#3); implementer owes a response") {
+		t.Fatalf("W1 stands:\n%s", got)
+	}
+}
+
+// The operator can still approve the rest of a round whose other request was
+// withdrawn, which the go-ahead can't (row 118).
+func TestH46TheOperatorApprovesTheRestOfAWithdrawal(t *testing.T) {
+	b := &builder{}
+	b.away(Operator)
+	one, two := b.round(commitA)
+	b.add(record.Entry{Kind: "withdraw", Item: "W1", From: "implementer", Re: two})
+	b.verdict("W1", "reviewer", one, "APPROVE", commitA)
+	if s := Compute(b.entries); stateOf(t, s, one) != AwaitingOperator || len(s.Approvals(0)) != 0 {
+		t.Fatalf("under the go-ahead: #%d %s, to merge %v", one, stateOf(t, s, one), s.Approvals(0))
+	}
+	b.decide(one, "approve")
+	if aps := Compute(b.entries).Approvals(0); len(aps) != 1 {
+		t.Fatalf("approved by the operator: to merge %v", aps)
+	}
+}
+
+// Once the operator denied one request on the work, the go-ahead doesn't
+// approve the rest of it: the operator is asked (H46).
+func TestH46ADenialKeepsTheGoAheadOff(t *testing.T) {
+	b := &builder{}
+	b.away(Operator)
+	one, two := b.to("W1", "reviewer", commitA, 0), b.to("W1", "reviewer-2", commitA, 0)
+	b.verdict("W1", "reviewer", one, "APPROVE", commitA)
+	b.decide(one, "deny")
+	b.verdict("W1", "reviewer-2", two, "APPROVE", commitA)
+	s := Compute(b.entries)
+	if st := stateOf(t, s, two); st != AwaitingOperator || len(s.Approvals(0)) != 0 {
+		t.Fatalf("#%d is %s, to merge %v", two, st, s.Approvals(0))
+	}
+	told := false
+	for _, al := range s.Alerts(time.Now(), time.Hour) {
+		told = told || al.Kind == Decide && strings.Contains(al.Text, "reviewer-2 approved #3, but you denied #2 to reviewer (#5), so your go-ahead doesn't cover it. Your decision.")
+	}
+	if !told {
+		t.Fatalf("the operator isn't told why: %+v", s.Alerts(time.Now(), time.Hour))
+	}
+	b.stands(t, "one denied", commitA[:1]+" implementer: not approved; waits for the operator",
+		"#2 to reviewer: APPROVE (#4), denied by the operator (#5)", "#3 to reviewer-2: APPROVE (#6)", "blocked: the operator denied #2 to reviewer (#5)")
 }
 
 // Work approved at A isn't hidden by a request at B, in review or withdrawn.

@@ -68,7 +68,7 @@ func TestH43TheBriefNamesWhatItsGoAheadApproved(t *testing.T) {
 
 	// back reports the whole time away, and credits no one go-ahead with it.
 	out, err := r.atTerminal(t, "", nil, "back")
-	if err != nil || !strings.Contains(out, "\r\napproved while you were away: ") || !strings.Contains(out, w2) || !strings.Contains(out, "W1 (#") {
+	if err != nil || !strings.Contains(out, "\r\napproved while you were away:\r\n  W1 @ "+r.commitA[:12]) || strings.Count(out, "\r\n  W1 @ ") != 2 || !strings.Contains(out, "\r\n  W2 @ ") {
 		t.Fatalf("back: %v\n%s", err, out)
 	}
 	// The next spell away starts afresh.

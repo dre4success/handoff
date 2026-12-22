@@ -2,6 +2,7 @@ package status
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -91,63 +92,75 @@ func askEnded(ask []*Request, before int64) bool {
 	return true
 }
 
-// approvalAt is the approval, as the record stands, of the requests from one
-// requester on one item at one commit, or nil when there is none to merge.
+// weighed lists the requests from one requester on one item at one commit
+// that decide whether the work there is approved, in order. approvalAt and
+// WorkOn, which handoff log puts in words, both go by it, so they can't drift
+// apart.
+//
 // Each request belongs to an ask, its round or itself, and the latest ask at
 // the commit leads. An older ask counts with it, whole, unless every request
-// of it had ended before the latest was posted: so separate posts to two
-// reviewers at one commit are weighed together, whichever was posted first,
-// a round's denial counts while any of the round is still open, and a re-ask
-// after a closure starts afresh (the reviewer and reviewer-2, #506, #508,
-// #528, #529).
-//   - A request there still in review means none yet.
-//   - Every request that counts must be approved, with none denied, merged
-//     or held, and in a round that is complete and sound: a round's panel is
-//     approved whole, as the go-ahead approves it (row 106).
-//   - One that counts, superseded by a request at another commit, makes it
-//     stale: the work went on, as when the next post replaces the request of
-//     a reviewer who asked for changes. One superseded by a request at the
-//     same commit was asked again there, and is passed over (reviewer-2,
-//     #467, #485).
-func (s *Status) approvalAt(item, from, commit string) *Approval {
+// of it had ended before the latest was posted. For each reviewer in an ask
+// that counts, two things are weighed:
+//   - their latest request at the commit, however it ended and in whatever
+//     ask, even one that is history itself: what they were last asked is what
+//     they have to approve (H46; the reviewer, #1049, #1054);
+//   - the request in the ask itself, when the operator or the go-ahead
+//     decided it, since a denial there counts while any of the ask is open;
+//     or when it is still live, though not the latest, as when a round to
+//     replace it was cut short: it stays so until the round is complete (the
+//     reviewer, #1061).
+func (s *Status) weighed(item, from, commit string) []*Request {
 	asks := map[int64][]*Request{}
-	var order []int64
+	last := map[string]*Request{} // by reviewer
 	var latest int64
+	var all []*Request
 	for _, r := range s.Requests {
-		if r.Entry.Item != item || r.Entry.From != from || r.Entry.Commit != commit {
-			continue
+		if r.Entry.Item == item && r.Entry.From == from && r.Entry.Commit == commit {
+			a := askOf(r)
+			asks[a] = append(asks[a], r)
+			latest = max(latest, a)
+			last[r.Entry.To] = r
+			all = append(all, r)
 		}
-		if r.live() {
-			return nil // still in review
-		}
-		a := askOf(r)
-		if asks[a] == nil {
-			order = append(order, a)
-		}
-		asks[a] = append(asks[a], r)
-		latest = max(latest, a)
 	}
-	if latest == 0 {
-		return nil
-	}
-	var counts []*Request
-	for _, a := range order {
-		if a != latest && askEnded(asks[a], latest) {
+	in := map[*Request]bool{}
+	for a, ask := range asks {
+		if a != latest && askEnded(ask, latest) {
 			continue // ended, every request of it, before the latest: history
 		}
-		for _, r := range asks[a] {
-			if r.State == Withdrawn {
-				// Never approved, and asks nothing now: the rest of its ask
-				// is the approval, as the operator decided it. The go-ahead
-				// approves none of it (roundBlocks; row 118).
-				continue
+		for _, r := range ask {
+			in[last[r.Entry.To]] = true
+			if r.State == Decided || r.live() {
+				in[r] = true
 			}
-			if r.State == Superseded {
-				if by, ok := s.requests[r.SupersededBy]; ok && by.Entry.Commit == commit {
-					continue // asked again at this commit
-				}
-				return nil // the work went on
-			}
+		}
+	}
+	return slices.DeleteFunc(all, func(r *Request) bool { return !in[r] })
+}
+
+// approvalAt is the approval, as the record stands, of the requests from one
+// requester on one item at one commit, or nil when there is none to merge. It
+// goes by the requests weighed gives: so separate posts to two reviewers at
+// one commit are weighed together, whichever was posted first, a round's
+// denial counts while any of the round is still open, and a re-ask after a
+// closure starts afresh (the reviewer and reviewer-2, #506, #508, #528, #529).
+//   - One still in review means none yet.
+//   - One superseded means the work went on, to another commit, and hasn't
+//     come back to that reviewer: as when the next post replaces the request
+//     of a reviewer who asked for changes (reviewer-2, #467, #485).
+//   - One withdrawn was never approved, and asks nothing now: the rest is the
+//     approval, as the operator decided it. The go-ahead approves none of it
+//     (cover; row 118).
+//   - Every other must be approved, with none denied, merged or held, and in
+//     a round that is complete and sound: a round's panel is approved whole,
+//     as the go-ahead approves it (row 106).
+func (s *Status) approvalAt(item, from, commit string) *Approval {
+	var counts []*Request
+	for _, r := range s.weighed(item, from, commit) {
+		switch {
+		case r.live() || r.State == Superseded:
+			return nil
+		case r.State != Withdrawn:
 			counts = append(counts, r)
 		}
 	}

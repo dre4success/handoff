@@ -1,0 +1,15 @@
+# H48's end-to-end test against main's code, run by the implementer (Claude Code, Opus 5.6), 2026-12-21T22:15:35Z, in a copy. internal/status/review_test.go calls InReview and NeedsDecision, which main lacks, so it doesn't build there.
+$ HANDOFF_TEST_NOTIFY=1 go test -count=1 -run TestH48 ./cmd/handoff
+--- FAIL: TestH48HomeShowsWhatIsInReview (1.09s)
+    h48_test.go:21: one approved, under a go-ahead:
+        You're away (#1, since 2026-12-21T22:15:34Z), with this go-ahead: Merge when the reviewers approve.
+        Run handoff back to end it.
+
+        #2 request W1 implementer → reviewer: x @ 122de044ef53
+          #4 reply W1 reviewer → implementer: APPROVE on #2 @ 122de044ef53
+          on W1: reviewer-2 hasn't picked up #3
+
+        Run handoff in a terminal to decide.
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	2.703s
+FAIL

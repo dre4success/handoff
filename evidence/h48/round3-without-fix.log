@@ -1,0 +1,28 @@
+# H48 round 3's end-to-end tests against round 2's code (8b855d2), run by the implementer (Claude Code, Opus 5.6), 2026-12-21T23:11:55Z, in a copy.
+
+$ go test -count=1 -run TestH48 ./cmd/handoff
+--- FAIL: TestH48WhatIsLeftWhenTheInputEnds (1.94s)
+    h48_test.go:120: W2 wasn't asked about:
+
+        #1 request W1 implementer → reviewer: W1 work @ a6a401b8a3ed
+          #2 reply W1 reviewer → implementer: APPROVE on #1 @ a6a401b8a3ed
+        Approve, deny or skip? [a/d/s] ^D
+--- FAIL: TestH48WhatCameWhileDeciding (2.12s)
+    h48_test.go:92: nothing said to have come:
+        handoff: advisory: head.json is behind the record: it counts 2 lines, the record has 3 that chain on from them (a writer stopped between the record and head.json); `handoff repair` acknowledges it
+
+        #1 request W1 implementer → reviewer: W1 work @ a6a401b8a3ed
+          #2 reply W1 reviewer → implementer: APPROVE on #1 @ a6a401b8a3ed
+        Approve, deny or skip? [a/d/s] a
+        Note (optional):
+        posted #4 decision W1 operator → implementer: approve #1
+
+        came while you decided; run handoff again to decide:
+          #3 request W2 implementer → reviewer: W2 work @ a6a401b8a3ed
+          #6 note W3 implementer → operator: Ship it?
+
+        approved, to merge:
+          W1 @ a6a401b8a3ed, approved by the operator (#4) on the APPROVE of reviewer (#1) for implementer: not in main yet; not yet delivered
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	3.136s
+FAIL

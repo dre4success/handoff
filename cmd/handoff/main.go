@@ -23,41 +23,47 @@ import (
 
 const usage = `usage: handoff [command] [flags]
 
-  (none)  in a project: what waits for the operator's decision; at a terminal, decide each
+For you, the operator:
+
+  (none)  in a project: what waits for your decision, and what is in review;
+          at a terminal, decide each
+  decide  <item|id> --approve|--deny [--note text | --body file]   at a terminal;
+          --deny on work approved and not merged holds it
+  fyi     "<message>"           at a terminal: tell every agent with a session at once;
+          they act on it and don't reply
+  away    "<go-ahead>"          at a terminal: go away, approving in advance each item
+          once every reviewer asked approves it at one commit; every agent
+          with a session is told
+  back                          at a terminal: end the go-ahead; says what became of
+          what it approved
+  log     <item>                how an item stands, then every entry on it, a line each
+  show    <id>                  one entry, whole
   init    [--roles implementer,reviewer,reviewer-2] [--reviewers <roles>] [--main <branch>]
           (every role reviews but implementer; main, else master)
   roles   add <role>...         add roles to the record, such as a second reviewer
+  settings claude|codex|antigravity [--global | --as <role>]   settings that keep a CLI's sessions
+          on duty: --global for every project, else this one; without --as,
+          each session takes the role the operator gives it (Antigravity
+          takes no --as)
+  repair                        fix the record after a crash
+  version                       the version of handoff installed
+  help
+
+For agents:
+
+  brief   [--for role]          an agent's duty, its loop and what waits for it
+  role    [<role>]              in an agent's session: take the role the operator gave it, or show it
+  inbox   [--for role] [--quiet]
+  wait    [--for role] [--timeout 25m] [--emit]
   post    --item W31 --to reviewer[,reviewer-2] --commit <ref> --title T --body file
           [--base <ref>] [--on <branch>] [--parents a,b] [--supersedes <id>[,<id>]] [--key k]
   claim   <id>
   reply   <id> --verdict APPROVE|CHANGES|QUESTION --commit <sha> --body file [--key k]
   note    [--item W31] --to <role|operator> [--re <id>] [--title T] --body file [--key k]
-  decide  <item|id> --approve|--deny [--note text | --body file]   (the operator, at a terminal);
-          --deny on work approved and not merged holds it
   merged  <item|id> <sha>       after a squash or rebase merge: record approved work merged as <sha>
   withdraw <id> [--note text]   withdraw a request of yours that no longer needs an answer, such
           as one still open once its item is merged or dropped
-  fyi     "<message>"           (the operator, at a terminal) tell every agent with a session
-          at once, such as that you're away; they act on it and don't reply
-  away    "<go-ahead>"          (the operator, at a terminal) go away, approving in advance
-          each item once every reviewer asked approves it at one commit;
-          every agent with a session is told
-  back                          (the operator, at a terminal) end the go-ahead; says what
-          it approved
-  inbox   [--for role] [--quiet]
-  wait    [--for role] [--timeout 25m] [--emit]
-  show    <id>
-  log     <item>                how an item stands, then every entry on it, a line each
-  brief   [--for role]          an agent's duty, its loop and what waits for it
-  role    [<role>]              in an agent's session: take the role the operator gave it, or show it
-  settings claude|codex|antigravity [--global | --as <role>]   settings that keep a CLI's sessions
-          on duty: --global for every project, else this one; without --as,
-          each session takes the role the operator gives it (Antigravity
-          takes no --as)
   hook    listen|brief|notify   run by a CLI's hooks, as settings prints
-  repair
-  version                       the version of handoff installed
-  help
 
 The caller's role comes from --as <role>, HANDOFF_ROLE, or the role the operator gave
 its session (handoff role). Those given must agree. --body - reads stdin.
@@ -124,8 +130,12 @@ func (a *app) cli() string {
 }
 
 func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
-	if len(args) > 0 && (args[0] == "help" || args[0] == "-h" || args[0] == "--help") {
-		fmt.Fprint(stderr, usage)
+	asksHelp := func(arg string) bool { return arg == "-h" || arg == "-help" || arg == "--help" }
+	// A command's help, once it is known to be one. With more after the flag
+	// it is the command's to read: fyi and away take a message (row 93).
+	of := len(args) == 2 && asksHelp(args[1])
+	if len(args) > 0 && (args[0] == "help" || asksHelp(args[0]) || args[0] == "version" && of) {
+		fmt.Fprint(stdout, usage) // asked for, so it can be paged; after a mistake it goes to stderr (H50)
 		return exitOK
 	}
 	if len(args) > 0 && (args[0] == "version" || args[0] == "--version") {
@@ -165,6 +175,10 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "handoff: unknown command %q\n\n%s", args[0], usage)
 		return exitRefused
 	}
+	if of {
+		fmt.Fprint(stdout, usage)
+		return exitOK
+	}
 	code, err := cmd(args[1:])
 	if args[0] != "hook" && args[0] != popupCmd {
 		a.answered()
@@ -174,7 +188,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	}
 	switch {
 	case errors.Is(err, flag.ErrHelp):
-		fmt.Fprint(stderr, usage)
+		fmt.Fprint(stdout, usage)
 		return exitOK
 	case err != nil:
 		fmt.Fprintf(stderr, "handoff %s: %v\n", args[0], err)
