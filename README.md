@@ -36,7 +36,7 @@ You also get a notification when:
 - work or a note has sat untouched for 30 minutes (change it with `quiet_after` in `.handoff/config.json`);
 - a session is stuck at a permission prompt or can't be woken.
 
-The notification says why, when it can. A reviewer deep in a long review can show as "nothing is listening"; that's normal. Notifications come from handoff while it runs, in a session's listener or in a command. If nothing is listening, run `handoff` to see what you missed. It also shows each session: listening, blocked, or when it last listened.
+The notification says why, when it can. A reviewer deep in a long review can show as "nothing is listening"; that's normal. Notifications come from handoff while it runs, in a session's listener or in a command. If nothing is listening, run `handoff` to see what you missed. It also lists sessions that are blocked, have never listened, or last listened more than 30 minutes ago by default.
 
 ## While you're away
 
@@ -58,7 +58,7 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 
 - Agents wait for work on their own. They never decide for you. `handoff brief` shows what they're told.
 - A session keeps its role through a resume, `/clear` and `/background`. A `/fork` copy or a new Codex thread needs telling again. Giving a role to another session takes it from the first.
-- The implementer works on its own branch and never merges or pushes without your decision. To stop approved work from being merged, run `handoff decide <item> --deny`.
+- The implementer works on its own branch and never merges or pushes without your decision. To stop approved work from being merged, run `handoff` and find it under "approved, to merge". Then run `handoff decide <number> --deny`, with the number after the reviewers' names.
 - With one reviewer, leave `reviewer-2` unused. To add roles, run `handoff roles add <role>`.
 - **Antigravity:** press Esc before typing to a session that's waiting. It can wait all night, and shows as done while it waits. After reopening a session, type something in it, or it won't hear of new work.
 - **Codex:** when it asks you to review the new hooks, choose **Trust all**.
@@ -68,7 +68,7 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 
 | Command | What it does |
 |---|---|
-| `handoff` | What waits for you |
+| `handoff` | What waits for you, and what is in review |
 | `init` | Sets up a project |
 | `settings claude\|codex\|antigravity` | Prints the settings sessions need |
 | `role <role>` | Gives a session its role (the session runs it) |
@@ -76,7 +76,7 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 | `post`, `claim`, `reply`, `note` | Ask for a review, take one on, give a verdict, say anything else |
 | `withdraw <id>` | Withdraws a request no one needs to answer |
 | `merged <item> <commit>` | Records approved work merged by a squash or rebase |
-| `decide <item>` | Approve or deny at a terminal; `--deny` also holds approved work |
+| `decide <item\|number>` | Approve or deny at a terminal; `--deny` also holds approved work |
 | `fyi "<message>"` | Tells every agent at once |
 | `away "<go-ahead>"`, `back` | Approve in advance while you're away, and stop |
 | `log <item>`, `show <id>` | How an item stands, with its history; one entry in full |

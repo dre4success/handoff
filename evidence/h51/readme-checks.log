@@ -1,0 +1,54 @@
+# H51 round 2: what the README now says, tried by the implementer (Claude Code, Opus 5.6), 2026-12-22T13:03:11Z, on branch h51-readme, code as in v0.1.10
+# command: go test -count=1 -run TestZZ -v ./cmd/handoff, a temporary test not kept: scratch projects, the operator's commands at a terminal of the test's own
+
+## a session given the role reviewer, before it has listened; then handoff
+        Nothing needs your decision.
+        
+        sessions:
+          reviewer: not listening now (never listened)
+## W1: a round to two reviewers (#1, #2), approved by the operator (#5, #6), then a note on W1 to the operator (#7)
+## home:
+
+#7 note W1 implementer → operator: q
+  | b
+
+Run handoff in a terminal to decide.
+
+approved, to merge:
+  W1 @ b7f24fd540a1, approved by the operator (#5, #6) on the APPROVE of reviewer and reviewer-2 (#1, #2) for implementer: not in main yet; not yet delivered
+## deny W1 (answered n): exit status 2
+
+#7 note W1 implementer → operator: q
+  | b
+  also on W1, approved and not merged: W1 @ b7f24fd540a1, approved by the operator (#5, #6) on the APPROVE of reviewer and reviewer-2 (#1, #2); to hold it, handoff decide 1 --deny
+Deny W1 (#7)? [y/N] n
+handoff decide: not confirmed; nothing written
+## log:
+W1 @ b7f24fd540a1, from implementer: approved by the operator (#5, #6); not in main yet
+  #1 to reviewer, round #1: APPROVE (#3), approved by the operator (#5)
+  #2 to reviewer-2, round #1: APPROVE (#4), approved by the operator (#6)
+Waits for the operator's answer: #7 note W1 implementer → operator: q
+
+Entries (UTC):
+  2026-12-22 13:03  #1 request W1 implementer → reviewer: x @ b7f24fd540a1
+  2026-12-22 13:03  #2 request W1 implementer → reviewer-2: x @ b7f24fd540a1
+  2026-12-22 13:03  #3 reply W1 reviewer → implementer: APPROVE on #1 @ b7f24fd540a1
+  2026-12-22 13:03  #4 reply W1 reviewer-2 → implementer: APPROVE on #2 @ b7f24fd540a1
+  2026-12-22 13:03  #5 decision W1 operator → implementer: approve #1
+  2026-12-22 13:03  #6 decision W1 operator → implementer: approve #2
+  2026-12-22 13:03  #7 note W1 implementer → operator: q
+## deny 5: exit status 2
+handoff decide: #5 is not awaiting the operator
+## deny 2: <nil>
+
+approved, to merge: W1 @ b7f24fd540a1, approved by the operator (#5, #6) on the APPROVE of reviewer and reviewer-2 (#1, #2) for implementer: not in main yet; not yet delivered
+Hold W1 @ b7f24fd540a1? implementer is told not to merge it. [y/N] y
+posted #8 decision W1 operator → implementer: deny #1
+## home:
+
+#7 note W1 implementer → operator: q
+  | b
+
+Run handoff in a terminal to decide.
+PASS
+ok  	github.com/dre4success/handoff/cmd/handoff	2.084s
