@@ -259,9 +259,10 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 }
 
 // writeNoRole tells a session in a project with a record that it has no
-// role yet, and how it gets one (row 73).
+// role yet, and how it gets one (row 73). Real sessions turned down a role
+// not listed, or given "for now", until this said to take it (row 141).
 func (a *app) writeNoRole(w io.Writer) {
-	fmt.Fprintf(w, "handoff: %s hands work between agents through handoff, and this session has no role in it. When the operator gives you one, run `%s role <role>` (the roles are %s); it prints your brief. Until then, leave handoff alone.\n",
+	fmt.Fprintf(w, "handoff: %s hands work between agents through handoff, and this session has no role in it. When the operator gives you one, even for now or only to talk an idea over, run `%s role <role>` (the roles are %s); it prints your brief. If the operator gives you one not listed, such as reviewer-3, run it with that name: it says how to add it. Until then, leave handoff alone.\n",
 		filepath.Base(filepath.Dir(a.dir)), shellQuote(selfCommand()), a.roleNames())
 }
 

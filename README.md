@@ -26,6 +26,21 @@ claude --model opus     # you're the implementer
 claude --model fable    # you're the reviewer
 ```
 
+## Start with an idea
+
+To talk an idea through before you choose who builds it:
+
+1. Tell each session a role, only for now: "you're the implementer for now, we're only discussing an idea", "you're the reviewer for now", and so on. Wait for each to confirm it; one that joins late misses the idea.
+2. In your own terminal in the project, send the idea once:
+
+   ```
+   handoff fyi "Idea: … Only discuss it; no code yet. Reviewers, send the implementer your view and the biggest risk, as a handoff note on item IDEA. Implementer, give your own view too, ask the others once for objections, then sum up in your chat."
+   ```
+
+3. Read the summary in the implementer's chat. Then tell every session its role, even one that keeps the role it had.
+
+`handoff log IDEA` lists what they said.
+
 ## Deciding
 
 Choose **Approve**, **Deny** or **Later** in the pop-up, or run `handoff` in the project. It also shows what is in review and who it waits for.
@@ -59,7 +74,7 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 - Agents wait for work on their own. They never decide for you. `handoff brief` shows what they're told.
 - A session keeps its role through a resume, `/clear` and `/background`. A `/fork` copy or a new Codex thread needs telling again. Giving a role to another session takes it from the first.
 - The implementer works on its own branch and never merges or pushes without your decision. To stop approved work from being merged, run `handoff` and find it under "approved, to merge". Then run `handoff decide <number> --deny`, with the number after the reviewers' names.
-- With one reviewer, leave `reviewer-2` unused. To add roles, run `handoff roles add <role>`.
+- With one reviewer, leave `reviewer-2` unused. To add a role, tell a session it has it, such as "you're reviewer-3".
 - **Antigravity:** press Esc before typing to a session that's waiting. It can wait all night, and shows as done while it waits. After reopening a session, type something in it, or it won't hear of new work.
 - **Codex:** when it asks you to review the new hooks, choose **Trust all**.
 - While an agent has work to do, your Mac stays awake for up to two hours. If it sleeps, nothing is lost.
@@ -72,7 +87,7 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 | `init` | Sets up a project |
 | `settings claude\|codex\|antigravity` | Prints the settings sessions need |
 | `role <role>` | Gives a session its role (the session runs it) |
-| `roles add <role>…` | Adds roles |
+| `roles add <role>…` | Adds roles (a session runs it when you give it a new one) |
 | `post`, `claim`, `reply`, `note` | Ask for a review, take one on, give a verdict, say anything else |
 | `withdraw <id>` | Withdraws a request no one needs to answer |
 | `merged <item> <commit>` | Records approved work merged by a squash or rebase |

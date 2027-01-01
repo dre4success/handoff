@@ -1,0 +1,12 @@
+# command: H51's README fix put on GitHub, no new version: the name sweep, the public commit checked in a plain clone, the push
+# date: 2026-12-23 11:11:59 UTC
+# by: Opus 5.6 (implementer), Claude Code, on the operator's Mac (go1.25.3)
+## the operator, in chat: "push it to github once it's approved and merged"; H51 approved in #1126 and merged
+## the name sweep, v0.1.10 (local 3400f6f, public 68ddd72) against local main at d41767a: 0 added lines match any pattern
+## public commit 21021422d3a7b1b7c11092d9a1e6cbda3b542fe7, tree equal to local main's: 8231cd1b1e6b3ebb94519d5d0f29c94c613df9e9
+## cmd, internal and go.mod: unchanged since v0.1.10, whose full suite passed (evidence/release/v0.1.10.log)
+## in the plain clone: go vet clean; go test -run 'TestH50|TestH34p1|TestH48' ./cmd/handoff: ok
+## git push origin HEAD:main: 68ddd72..2102142; no tag, no release page
+## git ls-remote after the push
+21021422d3a7b1b7c11092d9a1e6cbda3b542fe7	HEAD
+21021422d3a7b1b7c11092d9a1e6cbda3b542fe7	refs/heads/main

@@ -1,0 +1,25 @@
+# H52 tests, run by the implementer (Claude Code, Opus 5.6), 2027-01-01T18:52:49Z, on branch h52-idea-first at 5c37c2a. The race suite is split as evidence/h45/tests-round2.log says.
+$ gofmt -l cmd internal; echo "exit $?"
+exit 0
+$ go vet ./...; echo "exit $?"
+exit 0
+$ go list -deps ./... | grep -cx net
+0
+$ the split run
+timing tests in 4 groups 43s; load test 0s; the rest in 3 part(s), with internal/... 104s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 88 passed, 0 failed, 0 skipped, 0 races, exit 0
+q2: 89 passed, 0 failed, 0 skipped, 0 races, exit 0
+q3: 88 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 287 tests in the source, 287 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.365s
+ok  	github.com/dre4success/handoff/internal/gitx	1.208s
+ok  	github.com/dre4success/handoff/internal/notify	1.443s
+ok  	github.com/dre4success/handoff/internal/record	4.316s
+ok  	github.com/dre4success/handoff/internal/status	10.375s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.992s
+exit 0

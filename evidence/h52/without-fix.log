@@ -1,0 +1,10 @@
+# H52's test on the code before the fix (brief.go from bc72c52), run by the implementer (Claude Code, Opus 5.6), 2027-01-01T18:50:16Z
+$ go test -count=1 -run TestH52 ./cmd/handoff
+--- FAIL: TestH52ASessionTakesAnyRoleTheOperatorGives (0.44s)
+    h52_test.go:22: a session with no role isn't told "When the operator gives you one, even for now or only to talk an idea over, run `":
+        handoff: 001 hands work between agents through handoff, and this session has no role in it. When the operator gives you one, run `handoff role <role>` (the roles are implementer, reviewer, reviewer-2); it prints your brief. Until then, leave handoff alone.
+    h52_test.go:22: a session with no role isn't told "If the operator gives you one not listed, such as reviewer-3, run it with that name: it says how to add it.":
+        handoff: 001 hands work between agents through handoff, and this session has no role in it. When the operator gives you one, run `handoff role <role>` (the roles are implementer, reviewer, reviewer-2); it prints your brief. Until then, leave handoff alone.
+FAIL
+FAIL	github.com/dre4success/handoff/cmd/handoff	1.165s
+FAIL

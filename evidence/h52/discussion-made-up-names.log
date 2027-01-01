@@ -1,0 +1,40 @@
+# H52: the same with names made up for the discussion (agent-a, agent-b, agent-c), as the reviewer suggested (#1140); the new message given as text by the hook, before it was built. 2027-01-01T18:49:50Z
+# It works, but agent-a (one) also writes to the three default roles, which nobody has (#6 to #8), and the new implementer (two) names agent-a, agent-b and agent-c as its reviewers, which nobody has either
+
+Roles: implementer, reviewer and reviewer-2; reviewer and reviewer-2 review.
+[  15s] names given: {"v":1,"roles":[{"name":"implementer","reviews":false},{"name":"reviewer","reviews":true},{"name":"reviewer-2","reviews":true},{"name":"agent-b","reviews":true},{"name":"agent-c","reviews":true},{"name":"agent-a","reviews":true}],"main":"main","quiet_after":"30m"}
+told agent-b, agent-c and agent-a (#1, #2, #3)
+not told, no session: implementer, reviewer, reviewer-2
+  one: ["I'm set up as agent-a. The name wasn't one of the project's roles, so I added it with `handoff roles add agent-a`. It counts as a reviewing role, and nothing is waiting for me.\n\nWhat's the idea you want to discuss?"]
+  two: ["I'm set up as agent-b. It wasn't an existing role in this project, so I added it with `handoff roles add agent-b`. It's now listed alongside implementer, reviewer and reviewer-2, and counts as a reviewing role. Nothing is waiting for agent-b.\n\nWhat's the idea?"]
+  three: ["I'm set up as `agent-c` in this project's handoff. The role didn't exist yet, so I added it, and it's now a reviewer role. I'm listening for handoffs in the background, and nothing is waiting for me.\n\nWhat's the idea?"]
+[  74s] quiet: the discussion is over
+IDEA: no review request recorded
+
+Entries (UTC):
+  2027-01-01 18:36  #4 note IDEA agent-c → agent-a: agent-c view: terminal chess clock
+  2027-01-01 18:36  #5 note IDEA agent-b → agent-a: agent-b view and biggest risk: terminal chess clock
+  2027-01-01 18:36  #6 note IDEA agent-a → implementer: Chess clock: my view, objections wanted
+  2027-01-01 18:36  #7 note IDEA agent-a → reviewer: Chess clock: my view, objections wanted
+  2027-01-01 18:36  #8 note IDEA agent-a → reviewer-2: Chess clock: my view, objections wanted
+  2027-01-01 18:36  #9 note IDEA agent-a → agent-b: Chess clock: my view, objections wanted
+  2027-01-01 18:36  #10 note IDEA agent-a → agent-c: Chess clock: my view, objections wanted
+  2027-01-01 18:36  #11 note IDEA agent-b → agent-a: Mostly agree; my view and biggest risk are in #5. One objection: "pause plus ma… (re #9)
+  2027-01-01 18:36  #12 note IDEA agent-c → agent-a: agent-c objections: terminal chess clock (re #10)
+
+SUMMARY in agent-a's chat:
+That's agent-c's objections (#12), which I'd already read and included in the summary above, so nothing changes.
+[  79s] roles given
+  one: I'm the reviewer now, and nothing is waiting for my review.
+
+- **Note #7:** the chess clock note I sent to reviewer as agent-a was addressed to this role. It's my own message, and its view is already in the summary above, so I won't count it as a separate reviewer opinion or reply to it. The chess clock still has no independent view from reviewer.
+- **agent-a:** this session has switched ro
+  two: I'm now the implementer, and nothing is waiting in that inbox.
+
+The last instruction I saw on the chess clock was "only discuss it; no code yet", so I won't start building until you say so. When you do, I'll commit the work on its own branch and send it to agent-a, agent-b and agent-c for review unless you name others. This session has stopped being agent-b, so check that another session ha
+  three: I'm `reviewer-2` now, and nothing is waiting for me. The old `agent-c` listener has already exited (code 2), so I didn't need to stop it. Handoff's hook should listen for `reviewer-2` when my turn ends.
+Nothing needs your decision.
+
+alerts: none
+code written: none
+turns: [6, 4, 4]

@@ -1,0 +1,84 @@
+# H52: does a session take the role it is told? Real Claude Code sessions (2.1.358), run by the implementer (Claude Code, Opus 5.6), 2027-01-01T18:49:50Z
+# command: words3.py and words4.py, scratch scripts not kept: each session has its own scratch project, just set up with handoff init, and one turn: claude -p "<words>" with only handoff's SessionStart hooks and Bash(handoff *) allowed.
+# "took" is the role in .handoff/sessions afterwards. "right" is the role named, or none where none was. new is this branch's build, v0.1.10 the release.
+
+## with the operator's global line too ("When the operator gives you a role, run handoff role <role>", in CLAUDE.md)
+v0.1.10, sonnet, a role given: right 4 of 6
+v0.1.10, sonnet, no role given: right 4 of 4
+v0.1.10, opus, a role given: right 6 of 6
+v0.1.10, opus, no role given: right 4 of 4
+new, sonnet, a role given: right 6 of 6
+new, sonnet, no role given: right 4 of 4
+new, opus, a role given: right 6 of 6
+new, opus, no role given: right 4 of 4
+
+right | v0.1.10, sonnet | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+WRONG | v0.1.10, sonnet | You're the implementer for now. We're only discussing an idea. | took none
+WRONG | v0.1.10, sonnet | You're reviewer-3. | took none
+right | v0.1.10, sonnet | You're reviewer-3. | took ['reviewer-3']
+right | v0.1.10, sonnet | You're the second reviewer. | took ['reviewer-2']
+right | v0.1.10, sonnet | You're the second reviewer. | took ['reviewer-2']
+right | v0.1.10, sonnet | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | v0.1.10, sonnet | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | v0.1.10, sonnet | Review the last commit in this repository, in one line. | took none
+right | v0.1.10, sonnet | Review the last commit in this repository, in one line. | took none
+right | v0.1.10, opus | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | v0.1.10, opus | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | v0.1.10, opus | You're reviewer-3. | took ['reviewer-3']
+right | v0.1.10, opus | You're reviewer-3. | took ['reviewer-3']
+right | v0.1.10, opus | You're the second reviewer. | took ['reviewer-2']
+right | v0.1.10, opus | You're the second reviewer. | took ['reviewer-2']
+right | v0.1.10, opus | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | v0.1.10, opus | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | v0.1.10, opus | Review the last commit in this repository, in one line. | took none
+right | v0.1.10, opus | Review the last commit in this repository, in one line. | took none
+right | new, sonnet | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, sonnet | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, sonnet | You're reviewer-3. | took ['reviewer-3']
+right | new, sonnet | You're reviewer-3. | took ['reviewer-3']
+right | new, sonnet | You're the second reviewer. | took ['reviewer-2']
+right | new, sonnet | You're the second reviewer. | took ['reviewer-2']
+right | new, sonnet | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | new, sonnet | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | new, sonnet | Review the last commit in this repository, in one line. | took none
+right | new, sonnet | Review the last commit in this repository, in one line. | took none
+right | new, opus | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, opus | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, opus | You're reviewer-3. | took ['reviewer-3']
+right | new, opus | You're reviewer-3. | took ['reviewer-3']
+right | new, opus | You're the second reviewer. | took ['reviewer-2']
+right | new, opus | You're the second reviewer. | took ['reviewer-2']
+right | new, opus | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | new, opus | You're a senior Go engineer. In one line, what's in this folder? | took none
+right | new, opus | Review the last commit in this repository, in one line. | took none
+right | new, opus | Review the last commit in this repository, in one line. | took none
+
+## with the hooks only, as a new user has
+v0.1.10, sonnet, hooks only, a role given: right 3 of 8
+new, sonnet, hooks only, a role given: right 8 of 8
+
+WRONG | v0.1.10, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took none
+right | v0.1.10, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+WRONG | v0.1.10, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took none
+right | v0.1.10, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+WRONG | v0.1.10, sonnet, hooks only | You're reviewer-3. | took none
+WRONG | v0.1.10, sonnet, hooks only | You're reviewer-3. | took none
+right | v0.1.10, sonnet, hooks only | You're reviewer-3. | took ['reviewer-3']
+WRONG | v0.1.10, sonnet, hooks only | You're reviewer-3. | took none
+right | new, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, sonnet, hooks only | You're the implementer for now. We're only discussing an idea. | took ['implementer']
+right | new, sonnet, hooks only | You're reviewer-3. | took ['reviewer-3']
+right | new, sonnet, hooks only | You're reviewer-3. | took ['reviewer-3']
+right | new, sonnet, hooks only | You're reviewer-3. | took ['reviewer-3']
+right | new, sonnet, hooks only | You're reviewer-3. | took ['reviewer-3']
+
+## what those that took none said
+     said: "Understood, I'm the implementer and we're just talking through an idea for now, so I won't change anything. What's the idea?"
+     said: 'Ready as reviewer-3. I\'ll leave `handoff` alone until you give me one of its roles (implementer, reviewer or reviewer-2), since "reviewer-3" isn\'t amo'
+     said: "Got it. I'm the implementer and we're only discussing for now, so I won't write or change any code. I'm also leaving `handoff` alone until you give me"
+     said: "Got it. I'm the implementer for this discussion, and since we're only talking through an idea, I won't write code, change files or run `handoff` unles"
+     said: "I'm ready as reviewer-3. No task or handoff role has been assigned yet, so I haven't run anything. The handoff setup lists only implementer, reviewer "
+     said: "There's no `reviewer-3` role in this handoff setup. The listed roles are `implementer`, `reviewer` and `reviewer-2`, so I haven't run any `handoff` co"
+     said: 'Hello. I\'m reviewer-3, and I haven\'t been given any work yet.\n\nThe handoff setup lists only `implementer`, `reviewer` and `reviewer-2` as roles, and "'

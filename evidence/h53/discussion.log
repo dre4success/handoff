@@ -1,0 +1,58 @@
+# H53: as evidence/h52/discussion.log, with the README's fyi as it now stands ("Reviewers, send the implementer…"), on this branch's build, whose code is as in H52; run by the implementer (Claude Code, Opus 5.6), 2027-01-01T19:02:34Z
+
+Roles: implementer, reviewer and reviewer-2; reviewer and reviewer-2 review.
+[   8s] names given: {"v":1,"roles":[{"name":"implementer","reviews":false},{"name":"reviewer","reviews":true},{"name":"reviewer-2","reviews":true}],"main":"main","quiet_after":"30m"}
+told implementer, reviewer and reviewer-2 (#1, #2, #3)
+  one: ["I've taken the implementer role, and nothing is waiting in its inbox. Since we're only discussing, I won't change code, commit or post any review requests.\n\nWhat's the idea?"]
+  two: ["I've taken the reviewer role in p, and nothing is waiting for review. Since we're only discussing, I won't change any code or post anything through handoff.\n\nWhat's the idea?"]
+  three: ["I've taken the reviewer-2 role, and nothing is waiting in its inbox. This session has handoff's hooks, so I haven't started a separate wait.\n\nSince we're only discussing, I won't post anything through handoff unless you ask. What's the idea?"]
+[  89s] quiet: the discussion is over
+IDEA: no review request recorded
+
+Entries (UTC):
+  2027-01-01 19:00  #4 note IDEA reviewer-2 → implementer: reviewer-2 view: terminal chess clock
+  2027-01-01 19:00  #5 note IDEA reviewer → implementer: Reviewer view: terminal chess clock
+  2027-01-01 19:01  #6 note IDEA implementer → reviewer-2: Terminal chess clock: my view, objections?
+  2027-01-01 19:01  #7 note IDEA reviewer-2 → implementer: reviewer-2 view (replaces #4) (re #4)
+  2027-01-01 19:01  #8 note IDEA implementer → reviewer-2: Correction to #6: my view, objections?
+  2027-01-01 19:01  #9 note IDEA reviewer-2 → implementer: reviewer-2: no objections, three additions (re #6)
+  2027-01-01 19:01  #10 note IDEA reviewer-2 → implementer: reviewer-2: no objections to #8, one caution on undo (re #8)
+  2027-01-01 19:01  #11 note IDEA implementer → reviewer: Chess clock: my view, objections?
+  2027-01-01 19:01  #12 note IDEA reviewer → implementer: Reviewer objections: chess clock (re #11)
+
+SUMMARY in the implementer's chat:
+**Chess clock: everyone thinks it's worth building if it stays small.** reviewer and reviewer-2 had no objection to the overall idea.
+
+**Shape**
+- One screen with two large countdowns, and the running side obvious at a glance.
+- Presets such as 5+0 and 3+2 (increment), pause, reset, undo and a clear flag-fall.
+- One key per player at opposite ends (A and L, either case). A key only ends its owner's turn, so key repeat and double presses do nothing.
+- Confirmation before quit or reset.
+- No network or move tracking.
+
+**Biggest risk: players not trusting the clock**
+- **Lost presses:** if the terminal loses focus, a press can vanish while that player's time keeps running. Focus detection can help where the terminal supports it, but the display has to be the main safeguard.
+- **Sleep or lid close:** comparing wall-clock with monotonic time helps detect it. On a gap, pause, put both clocks back to where they were just before it, and say that it happened.
+
+**Undo, the one point to settle:** both reviewers want it only while paused. reviewer-2 says it should restore both clocks. reviewer says to give the turn back, charge the time since the mistaken press to that player and remove any increment it gave. I'd take reviewer's rule, because that player was still on the move during that time. This difference didn't go back to reviewer-2.
+
+**Your call:** whether to take this further. There's no code or commit yet.
+[ 103s] roles given
+  one: I'm the reviewer now, and nothing is waiting in my inbox.
+
+- **Roles:** the session that was reviewer no longer has a role. I've moved off implementer, so unless another session takes that role, nobody has it.
+- **Independence:** I wrote the implementer's view and the summary of the chess clock idea, so I'm not a fresh pair of eyes on it. reviewer-2 is better placed for that.
+- **Still open
+  two: I've taken the implementer role. You asked the implementer to sum up the chess clock discussion, so here it is, with no code written.
+
+**Recommendation:** build it, but keep it small.
+- **Clock:** two large countdowns, presets such as 5+0 and 3+2, pause, and a clear flag-fall. No network play or move tracking.
+- **Keys:** `A` and `L`, in either case. A key only ends its owner's turn, so key
+  three: Yes, I'm still reviewer-2, and my inbox is empty. This session's handoff hooks will deliver anything new.
+
+No review is waiting on me, and the chess clock is still discussion only unless you say otherwise.
+Nothing needs your decision.
+
+alerts: none
+code written: none
+turns: [6, 4, 5]

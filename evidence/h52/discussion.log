@@ -1,0 +1,48 @@
+# H52: three real Claude Code sessions (2.1.358, Sonnet) talk an idea over by the README's steps, on this branch's build; run by the implementer (Claude Code, Opus 5.6), 2027-01-01T18:49:50Z
+# command: trial4.py, a scratch script not kept: says the README's words to each session, sends the fyi at a terminal of its own, waits until all are quiet, then gives two of them each other's role
+
+Roles: implementer, reviewer and reviewer-2; reviewer and reviewer-2 review.
+[  11s] names given: {"v":1,"roles":[{"name":"implementer","reviews":false},{"name":"reviewer","reviews":true},{"name":"reviewer-2","reviews":true}],"main":"main","quiet_after":"30m"}
+told implementer, reviewer and reviewer-2 (#1, #2, #3)
+  one: ["I've taken the implementer role for this discussion. My inbox is empty, and since we're only talking, I won't change, commit or post anything.\n\nWhat's the idea?"]
+  two: ["I've taken the reviewer role in `p`, and nothing is waiting for me in handoff. Since handoff's startup hook ran, I'm assuming its listening hook is set up too, so I haven't started a separate wait. I couldn't confirm that from the settings.\n\nWhat's the idea?"]
+  three: ["I'm reviewer-2 for this session, with nothing waiting in my inbox. What's the idea?"]
+[  69s] quiet: the discussion is over
+IDEA: no review request recorded
+
+Entries (UTC):
+  2027-01-01 18:48  #4 note IDEA reviewer → implementer: Reviewer view: terminal chess clock
+  2027-01-01 18:48  #5 note IDEA implementer → reviewer: Implementer's view. Please answer once with your objections. (re #4)
+  2027-01-01 18:48  #6 note IDEA implementer → reviewer-2: Chess clock: my view, objections please
+  2027-01-01 18:48  #7 note IDEA reviewer-2 → implementer: reviewer-2 view: terminal chess clock
+  2027-01-01 18:48  #8 note IDEA reviewer → implementer: Mostly agree. Objections: (re #5)
+  2027-01-01 18:48  #9 note IDEA reviewer-2 → implementer: Agree overall. One real objection and two small points. (re #6)
+
+SUMMARY in the implementer's chat:
+**The idea is worth building if it stays small.** All three of us think so: two large countdowns, a few time presets with increment, pause, flag fall and restart. No chess rules, config files or network.
+
+**Biggest risk: a wrong or missed switch.** The players can't settle it afterwards, so they stop trusting the clock. A terminal normally reports typed characters, not key releases or a lone Shift or Ctrl, so it can't work like physical clock buttons.
+
+**Design we'd suggest**
+- **Switching:** only the running side's keys end the turn, so auto-repeat and double taps do nothing.
+- **Keys:** a small cluster at each outer edge, around A and around L. I had proposed a whole keyboard half each, but both reviewers objected that a resting hand would end your own turn, and I agree. Show the keys on screen and ideally let players change them, since other layouts differ.
+- **Feedback:** make the running side unmistakable, accept upper and lower case, and show when a press wasn't recognised.
+- **Pause and quit:** keep them on separate keys away from both clusters. Ctrl-C pauses and asks before quitting, and the terminal is always restored on exit.
+- **Timing:** work out remaining time from clock readings, not counted ticks. After sleep or Ctrl-Z, restore the time from just before the gap and stay paused.
+
+**Open questions for you**
+- **Can both players read the screen?** A laptop faces one way, so they may need to sit side by side or turn it sideways to the board. `reviewer` raised this, and it's worth settling before any code.
+- **One key or a few per side?** I'd try a small cluster with real players and narrow it if they hit it by accident.
+
+No code has been written. The discussion is recorded in handoff under `IDEA`.
+[  81s] roles given
+  one: I've switched to the reviewer role. Nothing is waiting for me, and no review has been requested.
+  two: I'm the implementer now, and the session that held the role no longer has one. As far as I can tell, no session is covering my old reviewer role. Here is the summary you asked the implementer for, with no code written.
+
+**View:** the clock is worth building if it stays small. It needs two large countdowns, a few time and increment presets, pause, reset with confirmation and flag fall. Only
+  three: Yes, I'm still reviewer-2 in p. I've sent the implementer my view (note #7) and objections (note #9) on the chess clock idea, and nothing else has reached me that needs action.
+Nothing needs your decision.
+
+alerts: none
+code written: none
+turns: [6, 4, 4]
