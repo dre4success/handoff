@@ -137,6 +137,9 @@ type binding struct {
 	// CLI is the CLI the session runs in, when the role was given: "claude",
 	// "codex" or "antigravity" (row 112).
 	CLI string `json:"cli,omitempty"`
+	// Talk is the discussion a peer is in (H54, row 143). A role given to
+	// the session writes a new binding, so it ends there.
+	Talk *talk `json:"talk,omitempty"`
 }
 
 // lostMark says which role a session lost, to which session, and when.
@@ -449,10 +452,10 @@ func (a *app) holds(s session, start binding, held bool) func() bool {
 	return func() bool {
 		b, ok := a.readBinding(s.ID)
 		if !held {
-			// A session made the spare since this wait began listens for
-			// nothing else (reviewer-2, #817): the wait retires, and lets the
-			// role's lock go.
-			if ok && a.isSpare(b.Role) && b.Lost == nil {
+			// A session made the spare since this wait began, or that joined
+			// a discussion, listens for nothing else (reviewer-2, #817,
+			// #1177): the wait retires, and lets the role's lock go.
+			if ok && (a.isSpare(b.Role) || a.isPeer(b.Role)) && b.Lost == nil {
 				return false
 			}
 			if _, lost := a.markOf(b, ok, s.ID); !lost {
@@ -492,8 +495,8 @@ func (a *app) waitFence(s session, role string, start binding, held bool) func(f
 			return wait.ErrFenced
 		}
 		// Nor does it deliver, under the lock, once its session is the
-		// spare (reviewer-2, #817).
-		if !held && ok && a.isSpare(b.Role) && b.Lost == nil {
+		// spare, or in a discussion (reviewer-2, #817, #1177).
+		if !held && ok && (a.isSpare(b.Role) || a.isPeer(b.Role)) && b.Lost == nil {
 			return wait.ErrFenced
 		}
 		return deliver()
@@ -1143,9 +1146,12 @@ func (a *app) cmdRole(args []string) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		if a.isSpare(role) {
+		switch {
+		case a.isSpare(role):
 			fmt.Fprintf(a.stdout, "You are the spare in %s.\n", project)
-		} else {
+		case a.isPeer(role):
+			fmt.Fprintf(a.stdout, "You are %s in the discussion in %s. You have no role yet: the operator gives roles after it.\n", role, project)
+		default:
 			fmt.Fprintf(a.stdout, "You are %s in %s.\n", role, project)
 		}
 		a.warnOutside(a.stdout, s, "")

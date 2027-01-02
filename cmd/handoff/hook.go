@@ -226,7 +226,7 @@ func (a *app) hookListen(args []string, in hookInput) (int, error) {
 	}
 	var out bytes.Buffer
 	code, err := wait.Run(a.store, wait.Options{Role: role, Session: s.ID, Was: start.Was, Timeout: *timeout, Interval: time.Second, Clock: wait.Real,
-		Out: &out, Err: &out, Quiet: a.quiet, Notify: a.notifier().Send, Alive: alive, Awake: awake.New().Set, Fence: fence, Check: a.checkMerge, Wake: a.spareWake(role, start)})
+		Out: &out, Err: &out, Quiet: a.quiet, Notify: a.notifier().Send, Alive: alive, Awake: awake.New().Set, Fence: fence, Check: a.checkMerge, Wake: a.wakeOf(role, start)})
 	h := shellQuote(selfCommand())
 	switch {
 	case err != nil:

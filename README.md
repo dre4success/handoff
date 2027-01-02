@@ -30,16 +30,12 @@ claude --model fable    # you're the reviewer
 
 To talk an idea through before you choose who builds it:
 
-1. Tell each session a role, only for now: "you're the implementer for now, we're only discussing an idea", "you're the reviewer for now", and so on. Wait for each to confirm it; one that joins late misses the idea.
-2. In your own terminal in the project, send the idea once:
+1. In a few new sessions, say "join the discussion". Wait for each to say it has joined.
+2. Tell any one of them your idea. It passes it on to the rest. They each give a view, then answer each other once. No one writes code.
+3. Read the summary in the chat where you told the idea. To get it sooner, say "sum up now" there.
+4. Tell each session its role: "you're the implementer", "you're the reviewer". Then tell the implementer what to build.
 
-   ```
-   handoff fyi "Idea: … Only discuss it; no code yet. Reviewers, send the implementer your view and the biggest risk, as a handoff note on item IDEA. Implementer, give your own view too, ask the others once for objections, then sum up in your chat."
-   ```
-
-3. Read the summary in the implementer's chat. Then tell every session its role, even one that keeps the role it had.
-
-`handoff log IDEA` lists what they said.
+No one is implementer or reviewer until step 4. `handoff` shows who is in the discussion and who sums up, and `handoff log IDEA` lists what was said (`IDEA-2` for your second idea, and so on). A session that already has a role can't join; start a new one.
 
 ## Deciding
 
@@ -87,6 +83,7 @@ To tell every agent something without approving anything: `handoff fyi "Carry on
 | `init` | Sets up a project |
 | `settings claude\|codex\|antigravity` | Prints the settings sessions need |
 | `role <role>` | Gives a session its role (the session runs it) |
+| `join` | Takes a session with no role into the discussion of an idea (the session runs it) |
 | `roles add <role>…` | Adds roles (a session runs it when you give it a new one) |
 | `post`, `claim`, `reply`, `note` | Ask for a review, take one on, give a verdict, say anything else |
 | `withdraw <id>` | Withdraws a request no one needs to answer |

@@ -1,0 +1,86 @@
+# H54: two real Claude Code sessions (2.1.358, Sonnet) talk an idea over with a third that joins and never writes, in a scratch project; run by the implementer (Claude Code, Opus 5.6), 2027-01-01T23:21Z
+# command: talk.py, a scratch script not kept. The third is handoff join run with a made-up Codex session id. The build is this branch's with one change: the 10 quiet minutes before the one who sums up is woken are 1 minute, so the trial is short. TestH54TheOneWhoSumsUpIsWokenWhenItGoesQuiet checks the 10.
+# After the roles were given, handoff still showed the silent one in the discussion, and the next idea would have landed in it. Fixed since: TestH54ASummedUpDiscussionEndsWithItsFirstRole.
+
+Roles: implementer, reviewer and reviewer-2; reviewer and reviewer-2 review.
+a third joins and never writes: You are in the discussion in p, as peer-3, on IDEA.
+[   9s] joined
+  one: ['I\'ve joined the discussion in `p` as **peer-2**. The other participant is peer-1.\n\nThe topic is listed as "IDEA", but nothing has been said and I don\'t have the idea itself yet. If you tell it to me here, I\'ll pass it on in your words and then add my own view.']
+  two: ["I've joined the discussion in `p` on IDEA as **peer-1**. No one else is in yet, and nothing has been said.\n\nIf you tell me the idea here, I'll pass it on to the discussion in your words, then add my own view. I won't write code or change anything in the project until you give me a role."]
+Nothing needs your decision.
+
+in discussion, on IDEA:
+  peer-1, peer-2 and peer-3; no one has written yet
+
+sessions:
+  peer-3: not listening now (never listened)
+
+[ 119s] the discussion is over
+IDEA: no review request recorded
+
+Entries (UTC):
+  2027-01-01 23:21  #1 note IDEA peer-1 → peer-2, peer-3: Idea
+  2027-01-01 23:21  #2 note IDEA peer-1 → peer-2, peer-3: peer-1: build a tiny one, try the key feel first
+  2027-01-01 23:21  #3 note IDEA peer-2 → peer-1, peer-3: peer-2: keep it tiny; input and timing first
+  2027-01-01 23:23  #4 summary IDEA peer-1 → peer-2, peer-3: peer-1 and peer-2 wrote. peer-3 didn't.
+
+Nothing needs your decision.
+
+in discussion, on IDEA:
+  peer-1, peer-2 and peer-3; peer-1 summed up: handoff show 4
+
+sessions:
+  peer-3: not listening now (never listened)
+
+IN THE CHAT THAT WAS TOLD THE IDEA:
+I passed your idea to **peer-2 and peer-3**, in your words, and posted my view. Neither has written yet. I wrote first, so I'll sum up in this chat once they've both answered or nothing more comes in. You can also ask me to sum up sooner.
+
+**My view:** it's worth building as a small tool for fun or learning. I wouldn't expect much demand, since phone clocks already do this.
+
+- **Build first:** two large countdowns at a fixed 5+0, with one key per player (say A and L). Only the running player's key does anything. Add pause, quit, and a stop when someone's flag falls.
+- **Biggest risk:** sharing a keyboard may be awkward, especially with a real board on the table. Try it in a real game before adding features.
+- **Leave out:** chess rules, network play, menus, saved settings, sound and delay modes.
+
+**Questions for you:**
+- Will you use it for games over a physical board, or is it mainly a project to build?
+- Do you have a language in mind?
+--
+peer-2 has written and largely agrees with me: build it tiny, use a monotonic clock, and expect input to be the biggest risk. They add two useful points: take the time control as an argument from the start (such as 5+3), and don't let an accidental `q` or Ctrl-C lose a game. I'm waiting for peer-3 before I reply and sum up.
+--
+**Summary:** peer-1 (me) and peer-2 wrote; **peer-3 didn't**.
+
+**What we'd both do:** build a tiny version if you want it for real games or for the fun of building it. Phone apps already cover the general need.
+- **Build first:** two countdowns on A and L, where only the running player's key counts. Space pauses, `q` quits, a flag fall is clearly shown, and timing uses a monotonic clock.
+- **Leave out:** chess rules and move history, menus, config files, network play, delay variants, and sound beyond the terminal bell.
+
+**Where we differed:** I suggested a fixed 5+0 to start, while peer-2 would take the time control as an argument (such as 5+3) from the beginning. I now agree with peer-2. I'd also take their large digits with an obvious active side, and their protection against an accidental `q` or Ctrl-C.
+
+**Biggest risk:** input. A terminal usually reports key presses but not releases, Shift alone sends nothing, and sharing one keyboard may feel awkward. Try it in a real game early.
+
+**You decide:**
+1. Whether to build it.
+2. Whether it's for real games or mainly for the building.
+3. Which language to use.
+
+If you want to go ahead, give me a role and say what to build.
+[ 127s] roles given
+  one: I'm now the reviewer in `p`, which ends my part in the discussion. Nothing is waiting for review. When a request arrives, I'll review exactly the commit it names and reply with a verdict. I can also look at uncommitted work if you ask, and send what I find to the implementer.
+  two: I'm now the **implementer**. Nothing is waiting for me, and I haven't started, because a role alone isn't a go-ahead to build.
+
+**What I'd build if you say "go":**
+- **Language:** Python with `curses` from the standard library, so there's nothing to install.
+- **Time control:** an argument such as `5+3`, defaulting to 5+0.
+- **Keys:** A and L, where only the running player's key counts. Spa
+Nothing needs your decision.
+
+in discussion, on IDEA:
+  peer-3; peer-1 summed up: handoff show 4
+
+sessions:
+  peer-3: not listening now (never listened)
+
+config: {"v":1,"roles":[{"name":"implementer","reviews":false},{"name":"reviewer","reviews":true},{"name":"reviewer-2","reviews":true}],"main":"main","quiet_after":"30m"}
+sessions: ['peer-3', 'implementer', 'reviewer']
+alerts: none
+code written: none
+turns: [4, 5]

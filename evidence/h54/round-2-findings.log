@@ -1,0 +1,20 @@
+# H54: the four tests added after round 2, run on round 2's code (8b414d203133) with only cmd/handoff/h54_test.go taken from round 3; each fails there, apart from the control, a session given the very role it writes as; run by the implementer (Claude Code, Opus 5.6), 2027-01-02T00:07Z
+# command: go test -count=1 -v -run 'TestH54(OneThatWrites|AnOldDiscussion|AWriteAsARole|ASummaryAlone)' ./cmd/handoff
+# They pass on round 3's code: tests-round-3.log
+
+    h54_test.go:791: the held reply: exit 0
+    h54_test.go:682: handoff doesn't say "peer-1 and peer-2; peer-1 sums up. Written so far: peer-1 1, peer-2 none\n":
+    h54_test.go:791: the held reply: exit 0
+    h54_test.go:683: handoff [note --body $TMPDIR/TestH54OneThatWritesIsThereForTheOthers3568467342/004/body-3704024479.md] in [CODEX_THREAD_ID=s-b]: exit 2
+--- FAIL: TestH54AWriteAsARoleDoesNotOutlastIt (0.00s)
+    --- FAIL: TestH54AWriteAsARoleDoesNotOutlastIt/join (0.63s)
+    --- FAIL: TestH54AWriteAsARoleDoesNotOutlastIt/role_implementer (0.65s)
+    --- PASS: TestH54AWriteAsARoleDoesNotOutlastIt/role_reviewer (0.66s)
+--- FAIL: TestH54OneThatWritesIsThereForTheOthers (0.67s)
+    h54_test.go:751: handoff doesn't say "in discussion, on IDEA:\n  peer-1, peer-3 and peer-4; peer-1 summed up: handoff show 4\n":
+    h54_test.go:753: handoff [note --body $TMPDIR/TestH54ASummaryAloneEndsNothing990710968/009/body-553765060.md] in [CLAUDE_CODE_SESSION_ID=s-c CLAUDE_PID=69362]: exit 2
+--- FAIL: TestH54ASummaryAloneEndsNothing (0.88s)
+    h54_test.go:727: once the next has ended, its start doesn't say "The discussion on IDEA is over.":
+    h54_test.go:727: once the next has ended, the other's inbox doesn't say "The discussion on IDEA is over.":
+    h54_test.go:727: handoff [note --body $TMPDIR/TestH54AnOldDiscussionNeverComesBack991532439/015/body-318609072.md] in [CLAUDE_CODE_SESSION_ID=s-a CLAUDE_PID=69474]: exit 0, stderr ""; want exit 2 mentioning "your discussion, on IDEA, is over; nothing writt
+--- FAIL: TestH54AnOldDiscussionNeverComesBack (1.25s)

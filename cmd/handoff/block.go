@@ -240,7 +240,11 @@ func blockedLine(role string, d delivery) string {
 func (a *app) blockAlerts(st *status.Status) []status.Alert {
 	var out []status.Alert
 	bs, _ := a.bindings()
+	heard := a.heard()
 	for _, b := range bs {
+		if a.isPeer(b.Role) && !slices.Contains(heard, b.Role) {
+			continue // its discussion is over (H54)
+		}
 		if al, ok := a.blockAlertOf(st, b); ok {
 			out = append(out, al)
 		}
@@ -302,20 +306,20 @@ func plural(n int, unit string) string {
 	return fmt.Sprintf("%d %ss", n, unit)
 }
 
-// whenFyiGets is the receipt's line for the fyi e, or "" (row 112): only
+// whenFyiGets is the receipt's line for the fyi e to to, or "" (row 112): only
 // for a session it is for, its own or one that went on from it by
 // /background, as delivery takes it, and only while it is still to be
 // delivered. The delivery state is read before the cursor, so an fyi
 // delivered in between gets no line (reviewer-2, #624).
-func (a *app) whenFyiGets(e record.Entry) string {
-	d, ok := a.deliveryTo(e.To)
+func (a *app) whenFyiGets(e record.Entry, to string) string {
+	d, ok := a.deliveryTo(to)
 	if !ok || e.Session != "" && d.session != e.Session && !slices.Contains(d.was, e.Session) {
 		return "" // the role moved to a session the fyi isn't for
 	}
-	if cur, _ := wait.ReadCursor(a.dir, e.To); cur >= e.ID {
+	if cur, _ := wait.ReadCursor(a.dir, to); cur >= e.ID {
 		return "" // delivered already
 	}
-	return whenItGets(e.To, d)
+	return whenItGets(to, d)
 }
 
 // whenItGets says, after an fyi, when a session told that can't take it now

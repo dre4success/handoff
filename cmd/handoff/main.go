@@ -4,6 +4,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -53,6 +54,9 @@ For agents:
 
   brief   [--for role]          an agent's duty, its loop and what waits for it
   role    [<role>]              in an agent's session: take the role the operator gave it, or show it
+  join                          in an agent's session with no role, when the operator asks: join the
+          discussion of an idea. note then goes to everyone in it, with no
+          --to; note --summary sums it up
   inbox   [--for role] [--quiet]
   wait    [--for role] [--timeout 25m] [--emit]
   post    --item W31 --to reviewer[,reviewer-2] --commit <ref> --title T --body file
@@ -168,7 +172,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		"note": a.cmdNote, "decide": a.cmdDecide, "fyi": a.cmdFyi, "away": a.cmdAway, "back": a.cmdBack, "inbox": a.cmdInbox, "wait": a.cmdWait,
 		"show": a.cmdShow, "log": a.cmdLog, "repair": a.cmdRepair, popupCmd: a.cmdPopup,
 		"brief": a.cmdBrief, "hook": a.cmdHook, "settings": a.cmdSettings, "role": a.cmdRole,
-		"roles": a.cmdRoles, "merged": a.cmdMerged, "withdraw": a.cmdWithdraw,
+		"join": a.cmdJoin, "roles": a.cmdRoles, "merged": a.cmdMerged, "withdraw": a.cmdWithdraw,
 	}
 	cmd, ok := cmds[args[0]]
 	if !ok {
@@ -180,7 +184,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return exitOK
 	}
 	code, err := cmd(args[1:])
-	if args[0] != "hook" && args[0] != popupCmd {
+	if a.asked() {
 		a.answered()
 	}
 	if !errors.Is(err, flag.ErrHelp) {
@@ -245,6 +249,12 @@ func (c *config) role(name string) (roleCfg, bool) {
 	return roleCfg{}, false
 }
 
+// asked says whether the session the environment names ran this command: not a
+// hook, which its CLI runs for the session on its stdin, nor the pop-up's
+// helper, which has the environment of whatever started it, such as a hook
+// (the reviewer, #1194).
+func (a *app) asked() bool { return a.name != "hook" && a.name != popupCmd }
+
 // open finds the record from any worktree and reads the configuration.
 func (a *app) open() error {
 	dir, err := gitx.RecordDir(a.cwd)
@@ -271,6 +281,14 @@ func (a *app) open() error {
 		a.opened = time.Now() // before the binding is read
 		if b, ok := a.readBinding(s.ID); ok && b.Role != "" {
 			a.openedSession, a.openedGen = s.ID, b.Gen
+			if a.asked() && !b.running() {
+				// It runs this command, so it is there, though the process
+				// noted for it has ended, as the host of a Codex or an
+				// Antigravity session may: noted here, whatever the command,
+				// so the others can write to it (the reviewer, #1182,
+				// #1188). A hook notes its own session (sessionRole).
+				a.update(s, b.Role)
+			}
 		}
 	}
 	a.track()
@@ -319,6 +337,9 @@ func (a *app) roleOfSession(s session, as string) (string, bool, error) {
 		// (H35; reviewer-3, #804).
 		return "", false, fmt.Errorf("the spare is the session the operator names with `%s role spare` in it; --as spare and HANDOFF_ROLE=spare are refused", shellQuote(selfCommand()))
 	}
+	if a.isPeer(as) || a.isPeer(env) {
+		return "", false, peerByName(as, env)
+	}
 	r := as
 	switch {
 	case env != "" && as != "" && env != as:
@@ -349,6 +370,10 @@ func (a *app) roleOfSession(s session, as string) (string, bool, error) {
 		}
 		return r, true, nil
 	}
+	if a.isPeer(r) {
+		a.acts = r // from its session's binding alone, as the spare (H54)
+		return r, true, nil
+	}
 	if _, ok := a.cfg.role(r); !ok {
 		return "", false, fmt.Errorf("unknown role %q; the roles are %s", r, a.roleNames())
 	}
@@ -366,12 +391,22 @@ func (a *app) isSpare(name string) bool {
 	return !listed
 }
 
+// peerByName is the refusal of a peer named by --as or HANDOFF_ROLE, in its own
+// session too, as the spare is refused (H54; reviewer-2, #1177).
+func peerByName(as, env string) error {
+	return fmt.Errorf("%s is a session's name in a discussion, and handoff knows that session by itself: leave out --as and HANDOFF_ROLE", cmp.Or(as, env))
+}
+
 // writer is role, for a command that writes as the role it resolves. The
-// spare holds no work, so it writes nothing as the spare (H35).
+// spare holds no work, so it writes nothing as the spare (H35). A peer only
+// talks, so it writes only notes (H54).
 func (a *app) writer(as string) (string, error) {
 	r, err := a.role(as)
 	if err == nil && a.isSpare(r) {
 		return "", errors.New("the spare holds no work, so it writes nothing to the record; it waits until a seat needs it")
+	}
+	if err == nil && a.isPeer(r) && a.name != "note" {
+		return "", fmt.Errorf("you're in a discussion, as %s, with no role: a peer only writes notes to the others. Nothing is asked for, reviewed or approved until the operator gives you a role", r)
 	}
 	return r, err
 }
@@ -383,10 +418,14 @@ func (a *app) writer(as string) (string, error) {
 func (a *app) fenced() error {
 	if a.fence == nil {
 		// A role fixed by --as or HANDOFF_ROLE, with no binding: as before,
-		// unless the session was marked since (reviewer-3, #371).
+		// unless the session was marked since (reviewer-3, #371), or was
+		// given another role, or joined a discussion (the reviewer, #1182).
 		b, ok := a.readBinding(a.fenceSession)
 		if m, lost := a.markOf(b, ok, a.fenceSession); lost {
 			return lostErr(m)
+		}
+		if ok && b.Role != "" && a.acts != "" && b.Role != a.acts {
+			return fmt.Errorf("this session became %s while this command ran as %s; nothing written", b.Role, a.acts)
 		}
 		return nil
 	}
@@ -421,6 +460,8 @@ func (a *app) addressee(to, from string, operatorOK bool) error {
 		return errors.New("a request cannot go to the operator; use `handoff note --to operator`")
 	case a.isSpare(to):
 		return errors.New("nothing is sent to the spare: it holds no work until it takes a seat (H35)")
+	case a.isPeer(to):
+		return fmt.Errorf("%s is in a discussion, with no role, so only the others in it write to it", to)
 	}
 	if _, ok := a.cfg.role(to); !ok {
 		return fmt.Errorf("unknown role %q; the roles are %s", to, a.roleNames())

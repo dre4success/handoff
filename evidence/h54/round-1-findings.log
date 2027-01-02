@@ -1,0 +1,34 @@
+# H54: the seven tests added after round 1, run on round 1's code (5d3816f0ef95) with only cmd/handoff/h54_test.go taken from round 2; each fails there; run by the implementer (Claude Code, Opus 5.6), 2027-01-01T23:48Z
+# command: go test -count=1 -v -parallel 4 -run 'TestH54(WhatIsOver|NothingGoes|TheOneLeft|ASummaryStands|APeerListens|ADiscussionEndsWith|WhoIsStill)' ./cmd/handoff
+# They pass on round 2's code: tests-round-2.log
+
+    h54_test.go:435: handoff, once it closed doesn't say "peer-2 and peer-3; whoever wrote has closed. Tell any of these to go on with it\n":
+    h54_test.go:654: handoff [note --body $TMPDIR/TestH54WhoIsStillThere2291189256/006/body-3169411555.md] in [CODEX_THREAD_ID=s-b]: exit 2
+--- FAIL: TestH54WhoIsStillThere (1.02s)
+    h54_test.go:581: going on to it doesn't say "as peer-5, on IDEA-2.\n":
+    h54_test.go:582: joining again doesn't say "as peer-5, on IDEA-2.\n":
+    h54_test.go:585: the held note: exit 0
+    h54_test.go:587: wait --for peer-5: exit 2
+--- FAIL: TestH54NothingGoesFromOneDiscussionToTheNext (1.39s)
+    h54_test.go:449: the next idea doesn't say "as peer-4, on IDEA-2.\n":
+    h54_test.go:449: the next idea doesn't say "No one else has joined yet.":
+--- FAIL: TestH54ADiscussionEndsWithItsWriters (1.85s)
+    h54_test.go:608: the wake of the one left doesn't say "Written so far: peer-2 1. Sum up now with what there is.":
+    h54_test.go:514: woken for the fyi after its summary:
+    h54_test.go:516: handoff doesn't say "peer-1 summed up: handoff show 3":
+    h54_test.go:520: the next idea doesn't say "as peer-4, on IDEA-2.\n":
+    h54_test.go:520: the next idea doesn't say "as peer-4, on IDEA-2.\n":
+--- FAIL: TestH54ASummaryStands (0.00s)
+    --- FAIL: TestH54ASummaryStands/fyi (0.85s)
+    --- FAIL: TestH54ASummaryStands/note (0.75s)
+    h54_test.go:470: handoff [note --body $TMPDIR/TestH54WhatIsOverStaysOvera_note2009842049/009/body-1263486701.md] in [CLAUDE_CODE_SESSION_ID=s-c CLAUDE_PID=15989]: exit 0, stderr ""; want exit 2 mentioning "your discussion, on IDEA, is over; nothing written
+--- FAIL: TestH54TheOneLeftSumsUp (2.99s)
+    h54_test.go:483: peer-3 was given:
+    h54_test.go:486: its inbox doesn't say "The discussion on IDEA is over.":
+    h54_test.go:487: the next idea doesn't say "on IDEA-2.\n":
+    h54_test.go:487: the next idea doesn't say "No one else has joined yet. Nothing has been said.":
+--- FAIL: TestH54WhatIsOverStaysOver (0.00s)
+    --- FAIL: TestH54WhatIsOverStaysOver/a_note (0.73s)
+    --- FAIL: TestH54WhatIsOverStaysOver/an_fyi (0.94s)
+    h54_test.go:551: handoff [wait --for reviewer --timeout 1s] in [CLAUDE_CODE_SESSION_ID=s-a CLAUDE_PID=15801]: exit 0, stderr ""; want exit 2 mentioning "listens only for itself, not for reviewer"
+--- FAIL: TestH54APeerListensForItselfAlone (15.41s)

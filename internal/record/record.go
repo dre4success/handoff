@@ -52,7 +52,9 @@ type Entry struct {
 	// Round, Panel and Replaces tie the requests of one post to several
 	// reviewers together: Round is the id of the round's first request,
 	// Panel the roles it asked, in order, and Replaces, by role, the request
-	// each replaces, the same on every request of the round (row 106).
+	// each replaces, the same on every request of the round (row 106). On
+	// what is said in a discussion, and the operator's fyi to one, Panel is
+	// everyone it goes to, in one entry (row 143).
 	Round    int64            `json:"round,omitempty"`
 	Panel    []string         `json:"panel,omitempty"`
 	Replaces map[string]int64 `json:"replaces,omitempty"`
@@ -62,6 +64,18 @@ type Entry struct {
 	Body   string  `json:"body"`
 	Damage *Damage `json:"damage,omitempty"`
 	Prev   string  `json:"prev"`
+}
+
+// Recipients is who the entry is delivered to: everyone in Panel for what is
+// said to a discussion, else To, or no one.
+func (e *Entry) Recipients() []string {
+	switch {
+	case len(e.Panel) > 0 && e.Kind != "round":
+		return e.Panel
+	case e.To != "":
+		return []string{e.To}
+	}
+	return nil
 }
 
 // Cover names the spare by its session when the operator said yes, and by

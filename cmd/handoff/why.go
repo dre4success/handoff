@@ -15,11 +15,16 @@ import (
 // undelivered (reviewer-3, #709).
 func (a *app) deliveries() map[string]status.Delivery {
 	out := map[string]status.Delivery{}
+	var names []string
 	for _, r := range a.cfg.Roles {
-		d, ok := a.deliveryTo(r.Name)
-		testPause("delivery-" + r.Name) // between the two reads, for a test
-		cur, _ := wait.ReadCursor(a.dir, r.Name)
-		out[r.Name] = status.Delivery{Cursor: cur, Session: d.session, Was: d.was, Why: whyClause(d, ok), Blocked: ok && d.block != nil, Listening: ok && d.listening}
+		names = append(names, r.Name)
+	}
+	names = append(names, a.heard()...) // what a peer misses holds its discussion up (H54)
+	for _, name := range names {
+		d, ok := a.deliveryTo(name)
+		testPause("delivery-" + name) // between the two reads, for a test
+		cur, _ := wait.ReadCursor(a.dir, name)
+		out[name] = status.Delivery{Cursor: cur, Session: d.session, Was: d.was, Why: whyClause(d, ok), Blocked: ok && d.block != nil, Listening: ok && d.listening}
 	}
 	return out
 }

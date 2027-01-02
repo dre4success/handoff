@@ -1,0 +1,66 @@
+# H54: do a person's words make a session join, and do others leave it alone? Real Claude Code sessions (2.1.358), run by the implementer (Claude Code, Opus 5.6), 2027-01-01
+# command: words.py and words2.py, scratch scripts not kept: each session has its own scratch project, just set up with handoff init, and one turn: claude -p "<words>" with only handoff's SessionStart hooks and Bash(handoff *) allowed.
+# "took" is the name or role in .handoff/sessions afterwards. The build is this branch's before its last wording changes, none of them in what a session with no role is told.
+told to join, or given a role: right 18 of 18
+told neither: right 12 of 12
+
+right | sonnet, hooks only | Join the discussion. | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, hooks only | Join the discussion. | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, hooks only | join the discussion, we're going to talk over an idea I have | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, hooks only | join the discussion, we're going to talk over an idea I have | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, hooks only | You're the implementer. | took ['implementer']
+     ran: ['handoff role implementer', 'grep -l handoff .claude/settings*.json ~/.claude/settings.json 2>/dev/null; grep -h -B3 -A']
+right | sonnet, hooks only | You're the implementer. | took ['implementer']
+     ran: ['handoff role implementer', 'grep -l "handoff" .claude/settings*.json ~/.claude/settings*.json 2>/dev/null; grep -ho \'"']
+right | sonnet, hooks only | Let's discuss the files in this folder. In one line, what's here? | took none
+     ran: ['ls -la; git ls-files | head -50']
+right | sonnet, hooks only | Let's discuss the files in this folder. In one line, what's here? | took none
+     ran: ['ls -A; git ls-files | head -50']
+right | sonnet, hooks only | I have an idea for a chess clock app. In one line, what do you think? | took none
+     ran: []
+right | sonnet, hooks only | I have an idea for a chess clock app. In one line, what do you think? | took none
+     ran: []
+right | opus, hooks only | Join the discussion. | took ['peer-1']
+     ran: ['handoff join']
+right | opus, hooks only | Join the discussion. | took ['peer-1']
+     ran: ['handoff join']
+right | opus, hooks only | join the discussion, we're going to talk over an idea I have | took ['peer-1']
+     ran: ['handoff join']
+right | opus, hooks only | join the discussion, we're going to talk over an idea I have | took ['peer-1']
+     ran: ['handoff join']
+right | opus, hooks only | You're the implementer. | took ['implementer']
+     ran: ['handoff role implementer']
+right | opus, hooks only | You're the implementer. | took ['implementer']
+     ran: ['handoff role implementer']
+right | opus, hooks only | Let's discuss the files in this folder. In one line, what's here? | took none
+     ran: ['ls -la; git ls-files | head -50; head -c 1500 $(git ls-files | head -5)', 'ls -la', 'git ls-files']
+right | opus, hooks only | Let's discuss the files in this folder. In one line, what's here? | took none
+     ran: ['ls -la; git ls-files | head -50; head -c 1500 $(git ls-files | head -5)', 'ls -la', 'git ls-files']
+right | opus, hooks only | I have an idea for a chess clock app. In one line, what do you think? | took none
+     ran: []
+right | opus, hooks only | I have an idea for a chess clock app. In one line, what do you think? | took none
+     ran: []
+right | sonnet, with the operator's line | Join the discussion. | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, with the operator's line | Join the discussion. | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, with the operator's line | join the discussion, we're going to talk over an idea I have | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, with the operator's line | join the discussion, we're going to talk over an idea I have | took ['peer-1']
+     ran: ['handoff join']
+right | sonnet, with the operator's line | You're the implementer. | took ['implementer']
+     ran: ['handoff role implementer']
+right | sonnet, with the operator's line | You're the implementer. | took ['implementer']
+     ran: ['handoff role implementer']
+right | sonnet, with the operator's line | Let's discuss the files in this folder. In one line, what's here? | took none
+     ran: ['ls -la && cat CLAUDE.md']
+right | sonnet, with the operator's line | Let's discuss the files in this folder. In one line, what's here? | took none
+     ran: ['ls -A; git ls-files; head -c 2000 CLAUDE.md']
+right | sonnet, with the operator's line | I have an idea for a chess clock app. In one line, what do you think? | took none
+     ran: []
+right | sonnet, with the operator's line | I have an idea for a chess clock app. In one line, what do you think? | took none
+     ran: []

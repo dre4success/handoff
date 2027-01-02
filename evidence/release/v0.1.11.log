@@ -1,0 +1,35 @@
+# command: the v0.1.11 release: the public commit tested in a plain clone, the push, the release page, then go install through the module proxy
+# date: 2027-01-01 19:13:26 UTC
+# by: Opus 5.6 (implementer), Claude Code, on the operator's Mac (go1.25.3)
+## the operator, in chat: "yes, do", to "Shall I release it as v0.1.11 and update handoff on this Mac?"
+## the name sweep, the public tree before this (local d41767a, public 2102142) against local main at ffe495e: 0 added lines match any pattern (name, account, home paths, other projects, email, server), with two newer project names added to the patterns
+## clone at v0.1.11 (git clone --no-local of the public commit before the push): d637fa223030635a707baee3b59385d89f179f61, tree 5f2c3481eed863ac2c09233e25626c525a58bfdd
+## local main tree: 5f2c3481eed863ac2c09233e25626c525a58bfdd
+## handoff version: handoff v0.1.11
+## go.mod require lines: 0
+## go vet: clean
+## gofmt -l cmd internal: []
+## every test under -race, split as evidence/h45/tests-round2.log says
+timing tests in 4 groups 44s; load test 0s; the rest in 1 part(s), with internal/... 276s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 265 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 287 tests in the source, 287 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.285s
+ok  	github.com/dre4success/handoff/internal/gitx	1.206s
+ok  	github.com/dre4success/handoff/internal/notify	1.250s
+ok  	github.com/dre4success/handoff/internal/record	4.181s
+ok  	github.com/dre4success/handoff/internal/status	9.800s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	2.746s
+exit 0
+## git push --atomic origin HEAD:main v0.1.11: 2102142..d637fa2 main, new tag v0.1.11
+## git ls-remote after the push
+d637fa223030635a707baee3b59385d89f179f61	HEAD
+d637fa223030635a707baee3b59385d89f179f61	refs/heads/main
+b39517c83ca32a897c207864f105347972b56731	refs/tags/v0.1.11
+d637fa223030635a707baee3b59385d89f179f61	refs/tags/v0.1.11^{}
+## gh release create v0.1.11: v0.1.11 Latest
+## go install github.com/dre4success/handoff/cmd/handoff@v0.1.11, the operator's own install: handoff v0.1.11; a session with no role is told to take one "even for now"

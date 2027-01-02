@@ -151,6 +151,8 @@ func checkRoleName(name string) error {
 		return errors.New("operator is built in; do not list it")
 	case name == status.Spare:
 		return errors.New("spare is built in: it is the session that can take over a stuck seat while the operator is away; do not list it")
+	case peerName.MatchString(name):
+		return fmt.Errorf("%s is a name handoff gives a session that joins a discussion, with `%s join`; it can't be a role", name, shellQuote(selfCommand()))
 	}
 	return nil
 }
@@ -897,6 +899,7 @@ func (a *app) cmdNote(args []string) (int, error) {
 	title := fs.String("title", "", "")
 	bodyPath := fs.String("body", "", "")
 	key := fs.String("key", "", "")
+	summary := fs.Bool("summary", false, "")
 	as := fs.String("as", "", "")
 	pos, err := parse(fs, args)
 	if err == nil {
@@ -912,8 +915,18 @@ func (a *app) cmdNote(args []string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := a.addressee(*to, from, true); err != nil {
-		return 0, err
+	peer := a.isPeer(from)
+	switch {
+	case !peer && *summary:
+		return 0, errors.New("--summary sums up a discussion, and this session is in none")
+	case peer && *to != "":
+		return 0, errors.New("leave out --to: what you write in a discussion goes to everyone in it. Anything for the operator, say in this session's chat")
+	case peer && *key != "":
+		return 0, errors.New("leave out --key: a thing said again in a discussion isn't written twice")
+	case !peer:
+		if err := a.addressee(*to, from, true); err != nil {
+			return 0, err
+		}
 	}
 	if *item != "" {
 		if err := checkItem(*item); err != nil {
@@ -928,12 +941,19 @@ func (a *app) cmdNote(args []string) (int, error) {
 		if re, err = parseID(*reArg); err != nil {
 			return 0, err
 		}
-	} else if *item == "" {
+	} else if *item == "" && !peer {
 		return 0, errors.New("--item or --re is required")
 	}
 	body, err := a.readBody(*bodyPath)
 	if err != nil {
 		return 0, err
+	}
+	if peer {
+		kind := "note"
+		if *summary {
+			kind = summaryKind
+		}
+		return a.noteTalk(from, record.Entry{Kind: kind, Item: *item, Re: re, Title: strings.TrimSpace(*title), Body: body})
 	}
 
 	var warnings []string
@@ -1113,6 +1133,8 @@ func (a *app) operator(cmd, as string) error {
 // given it, gets an unnamed fyi, which that listener brings within a
 // second. A role with no session gets none (row 93). An fyi is the
 // operator's, so it needs a terminal, as decide does.
+// The peers of a discussion get one between them, on the discussion's item, so
+// handoff log shows the whole of it (H54).
 // It asks nothing of anyone: no item's state moves, no move is owed, and it
 // raises no alert of its own. The agents act on it and don't reply through
 // handoff (the brief says so).
@@ -1126,21 +1148,29 @@ func (a *app) cmdFyi(args []string) (int, error) {
 	}
 	var told, sessions, idle []string
 	var warnings []string
+	var talks *discussion
 	got, err := a.store.AppendAll(func(snap *record.Snapshot) ([]*record.Entry, error) {
 		// Who has each role is read under the record's lock, which a role's
 		// move holds for writing, so it is read before the move or after,
 		// never between its two writes (the reviewer, #451).
 		told, sessions, idle = a.sessions()
+		es := fyis(told, sessions, msg, 0)
+		more, peers, d := a.peerFyis(snap.Entries, msg)
+		es, told, talks = append(es, more...), append(told, peers...), d
 		if len(told) == 0 {
 			return nil, errors.New("no agent has a session now, so no one was told; nothing written")
 		}
 		warnings = snap.Warnings()
-		return fyis(told, sessions, msg, 0), nil
+		return es, nil
 	})
 	if err != nil {
 		return 0, err
 	}
 	a.printTold(told, idle, got)
+	if talks != nil && talks.host == "" {
+		// Nothing says yet in which chat the summary will be.
+		fmt.Fprintf(a.stdout, "If this is an idea to talk over, the first of %s to write sums up, in its chat; handoff shows which.\n", listOf(talks.in, "and"))
+	}
 	a.alert()
 	a.printWarnings(warnings)
 	return exitOK, nil
@@ -1217,8 +1247,11 @@ func (a *app) printTold(told, idle []string, got []record.Entry) {
 	// When a session told can't take its fyi now, say when it will (row 112).
 	testPause("told") // for tests: the receipt held after the write
 	for _, e := range got {
-		if e.Kind == "fyi" {
-			if l := a.whenFyiGets(e); l != "" {
+		if e.Kind != "fyi" {
+			continue
+		}
+		for _, to := range e.Recipients() {
+			if l := a.whenFyiGets(e, to); l != "" {
 				fmt.Fprintln(a.stdout, l)
 			}
 		}
@@ -1330,6 +1363,9 @@ func (a *app) cmdAway(args []string) (int, error) {
 	a.printTold(told, idle, got)
 	if len(told) == 0 {
 		fmt.Fprintln(a.stdout, "no agent has a session now; each session's brief shows your go-ahead when it starts")
+	}
+	if in := a.reached(a.peers(), a.entries()); len(in) > 0 {
+		fmt.Fprintln(a.stdout, "those in a discussion aren't told: they have no role, so nothing of theirs can be approved")
 	}
 	// Antigravity lets hooks wake a session 10 times before someone types
 	// in it (row 102); while away, that is how far it can go (row 112).
@@ -1646,6 +1682,7 @@ func (a *app) cmdHome() (int, error) {
 			fmt.Fprintf(a.stdout, "  %s\n", l)
 		}
 	}
+	a.printDiscussion(a.stdout, snap.Entries)
 	// A role's session that can't take its work, or hasn't listened for
 	// longer than quiet_after (row 110). A healthy session doesn't listen
 	// while it works on its turn, so a shorter gap isn't shown (the reviewer,
@@ -1660,6 +1697,9 @@ func (a *app) cmdHome() (int, error) {
 		// looks before leaving sees a blocked or silent one too (the
 		// reviewer, #810).
 		names = append(names, status.Spare)
+	}
+	for _, p := range a.reached(a.peers(), snap.Entries) {
+		names = append(names, p.Role)
 	}
 	for _, name := range names {
 		d, ok := a.deliveryTo(name)
@@ -1756,7 +1796,13 @@ func (a *app) inboxRoleOf(forRole, as string) (string, bool, error) {
 		// As roleOfSession refuses them, with --for too (reviewer-2, #817).
 		return "", false, fmt.Errorf("the spare is the session the operator names with `%s role spare` in it; --as spare and HANDOFF_ROLE=spare are refused", shellQuote(selfCommand()))
 	}
-	if _, ok := a.cfg.role(forRole); !ok && forRole != status.Operator && !a.isSpare(forRole) {
+	if env := os.Getenv("HANDOFF_ROLE"); a.isPeer(as) || a.isPeer(env) {
+		return "", false, peerByName(as, env)
+	}
+	if _, held := a.holder(forRole); a.isPeer(forRole) && !held {
+		return "", false, fmt.Errorf("no session is %s in a discussion now", forRole)
+	}
+	if _, ok := a.cfg.role(forRole); !ok && forRole != status.Operator && !a.isSpare(forRole) && !a.isPeer(forRole) {
 		return "", false, fmt.Errorf("unknown role %q; the roles are %s", forRole, a.roleNames())
 	}
 	b, ok := a.bound(callerSession())
@@ -1806,6 +1852,10 @@ func (a *app) cmdInbox(args []string) (int, error) {
 		}
 	}
 	a.printUngiven(a.stdout, st, role)
+	if a.isPeer(role) {
+		a.writeTalkNow(a.stdout, role, snap.Entries)
+		return exitOK, nil
+	}
 	a.printInbox(a.stdout, st, in)
 	return exitOK, nil
 }
@@ -1905,6 +1955,11 @@ func (a *app) cmdWait(args []string) (int, error) {
 	switch {
 	case a.isSpare(role) && !given:
 		return 0, errors.New("only the spare's own session waits for the spare")
+	case a.isPeer(role) && !given:
+		return 0, fmt.Errorf("only %s's own session waits for it", role)
+	case bound && a.isPeer(start.Role) && !given:
+		// Else it would take work sent to a role (reviewer-2, #1177).
+		return 0, fmt.Errorf("%s, in a discussion, listens only for itself, not for %s", start.Role, role)
 	case bound && a.isSpare(start.Role) && !a.isSpare(role):
 		return 0, fmt.Errorf("the spare listens only for the spare, not for %s: it holds no work until it takes a seat", role)
 	}
@@ -1928,7 +1983,7 @@ func (a *app) cmdWait(args []string) (int, error) {
 		a.listened(callerSession(), start) // and any block it had is over (row 110)
 	}
 	code, err := wait.Run(a.store, wait.Options{Role: role, Session: callerSession().ID, Was: a.was(callerSession()), Timeout: *timeout, Emit: *emit, Interval: time.Second, Clock: wait.Real, Out: a.stdout, Err: a.stderr,
-		Quiet: a.quiet, Notify: a.notifier().Send, Alive: holds, Awake: awake.New().Set, Fence: fence, Check: a.checkMerge, Wake: a.spareWake(role, start)})
+		Quiet: a.quiet, Notify: a.notifier().Send, Alive: holds, Awake: awake.New().Set, Fence: fence, Check: a.checkMerge, Wake: a.wakeOf(role, start)})
 	if m, ok := a.marked(callerSession()); err == nil && code == wait.ExitTimeout && ok {
 		return 0, lostErr(m)
 	}

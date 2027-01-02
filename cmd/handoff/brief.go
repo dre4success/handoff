@@ -78,8 +78,11 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 	// with roles named after the agents (row 72), each may do either.
 	asks := len(reviewers) > 0 && (!rc.Reviews || allReview)
 
-	spare := a.isSpare(role)
+	spare, peer := a.isSpare(role), a.isPeer(role)
 	switch {
+	case peer:
+		// In a discussion, before anyone has a role (H54).
+		fmt.Fprintf(w, "handoff brief: you are %s in %s: in a discussion of an idea, with no role yet. The operator decides, and gives roles after it.\n", role, project)
 	case spare:
 		// The spare holds no work and is sent none (H35).
 		fmt.Fprintf(w, "handoff brief: you are the spare in %s. %s hand work to each other through handoff, and the operator decides. You hold no work, and nothing is sent to you.\n",
@@ -88,7 +91,7 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 		fmt.Fprintf(w, "handoff brief: you are %s in %s. You and %s hand work to each other through handoff. The operator decides.\n",
 			role, project, strings.Join(others, ", "))
 	}
-	if allReview && !spare {
+	if allReview && !spare && !peer {
 		fmt.Fprintf(w, "%s of you can implement or review; the operator says who does which, per task.\n", map[bool]string{true: "Either", false: "Each"}[len(others) == 1])
 	}
 	if d, ok := a.deliveryTo(role); ok {
@@ -98,7 +101,7 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 			fmt.Fprintf(w, "Blocked: %s It clears once this session listens again.\n", line)
 		}
 	}
-	if g := st.Away; g != nil {
+	if g := st.Away; g != nil && !peer {
 		// A session started while the operator is away learns of the
 		// go-ahead here, since only sessions running then were told (row 96).
 		fmt.Fprintf(w, "The operator is away (#%d, since %s). Their go-ahead: \"%s\" Read it all with `%s show %d`.", g.ID, g.TS, firstLine(g.Body), h, g.ID)
@@ -154,6 +157,10 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 		fmt.Fprintf(w, "Listening: if your session has handoff's hooks, a hook listens for %s when your turn ends, and you don't run wait. If not, %s%s\n", role, self, offer)
 	default:
 		fmt.Fprintf(w, "Listening: %s%s\n", strings.ToUpper(self[:1])+self[1:], offer)
+	}
+	if peer {
+		a.writeTalk(w, role, snap.Entries)
+		return nil
 	}
 	if spare {
 		fmt.Fprintf(w, "\nWhile the operator is away with cover, if a seat gets stuck with work waiting for it, you'll be woken and told which. Then take it, as the wake says, with `%s role <seat>`: the operator's cover is their word for it, and only then. Until then there is nothing for you to do. Don't review or build anything, and write nothing to the record: post, reply, note and claim refuse the spare.\n", h)
@@ -262,8 +269,8 @@ func (a *app) writeBrief(w io.Writer, role string, how listening) error {
 // role yet, and how it gets one (row 73). Real sessions turned down a role
 // not listed, or given "for now", until this said to take it (row 141).
 func (a *app) writeNoRole(w io.Writer) {
-	fmt.Fprintf(w, "handoff: %s hands work between agents through handoff, and this session has no role in it. When the operator gives you one, even for now or only to talk an idea over, run `%s role <role>` (the roles are %s); it prints your brief. If the operator gives you one not listed, such as reviewer-3, run it with that name: it says how to add it. Until then, leave handoff alone.\n",
-		filepath.Base(filepath.Dir(a.dir)), shellQuote(selfCommand()), a.roleNames())
+	fmt.Fprintf(w, "handoff: %s hands work between agents through handoff, and this session has no role in it. When the operator gives you one, even for now or only to talk an idea over, run `%s role <role>` (the roles are %s); it prints your brief. If the operator gives you one not listed, such as reviewer-3, run it with that name: it says how to add it. If the operator asks you to join the discussion, run `%s join`. Until then, leave handoff alone.\n",
+		filepath.Base(filepath.Dir(a.dir)), shellQuote(selfCommand()), a.roleNames(), shellQuote(selfCommand()))
 }
 
 // sessionCLI is the CLI of the session a command runs in, as settings names

@@ -78,7 +78,7 @@ func Glimpse(e record.Entry) string {
 func partly(e record.Entry) bool {
 	body := strings.TrimSpace(e.Body)
 	switch e.Kind {
-	case "note", "fyi", "withdraw":
+	case "note", "summary", "fyi", "withdraw":
 		if e.Kind != "withdraw" && firstLine(e.Title) != "" {
 			return body != "" || firstLine(e.Title) != strings.TrimSpace(e.Title)
 		}

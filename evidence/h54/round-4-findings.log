@@ -1,0 +1,9 @@
+# H54: the test added after round 4, run on round 4's code (0b6dfe70bc55) with only cmd/handoff/h54_test.go taken from round 5; it fails there; run by the implementer (Claude Code, Opus 5.6), 2027-01-02T00:23Z
+# command: go test -count=1 -v -run TestH54APopUp ./cmd/handoff
+# It passes on round 5's code: tests-round-5.log
+
+    h54_test.go:766: the closed session's binding: {V:1 Role:reviewer-2 Session:s-old PID:0 Host:0 Since:2027-01-02T00:23:15.043768Z Was:[] Gen:1798849395043768000 Lost:<nil> Gone:false Listened: Block:<nil> Answered: CLI:codex Talk:<nil>}; was {V:1 Role:reviewer-2 Session:s-old PID:0 Host:71325 Sin
+    h54_test.go:766: the closed session's binding: {V:1 Role:peer-1 Session:s-old PID:0 Host:0 Since:2027-01-02T00:23:15.044146Z Was:[] Gen:1798849395044146000 Lost:<nil> Gone:false Listened: Block:<nil> Answered: CLI:codex Talk:0x14000307710}; was {V:1 Role:peer-1 Session:s-old PID:0 Host:71327 Sin
+--- FAIL: TestH54APopUpSaysNothingOfASession (0.00s)
+    --- FAIL: TestH54APopUpSaysNothingOfASession/role (0.54s)
+    --- FAIL: TestH54APopUpSaysNothingOfASession/join (1.52s)

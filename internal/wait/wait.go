@@ -226,7 +226,7 @@ func Run(store *record.Store, o Options) (int, error) {
 		// #535).
 		release := final
 		for _, e := range entries {
-			if e.To != o.Role || e.ID <= cur {
+			if e.ID <= cur || !slices.Contains(e.Recipients(), o.Role) {
 				continue
 			}
 			skip := e.Kind == "fyi" && e.Session != "" && e.Session != o.Session && !slices.Contains(o.Was, e.Session)

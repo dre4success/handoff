@@ -183,9 +183,9 @@ func Compute(entries []record.Entry) *Status {
 		if e.Re != 0 {
 			s.answeredBy[e.Re] = append(s.answeredBy[e.Re], e.From)
 		}
-		if e.To != "" {
-			s.lastTo[e.To] = e.ID
-			s.addressed[e.To] = append(s.addressed[e.To], addressedTo{e.ID, e.Kind, e.Session, &entries[i]})
+		for _, to := range e.Recipients() {
+			s.lastTo[to] = e.ID
+			s.addressed[to] = append(s.addressed[to], addressedTo{e.ID, e.Kind, e.Session, &entries[i]})
 		}
 		switch e.Kind {
 		case "request", "round":

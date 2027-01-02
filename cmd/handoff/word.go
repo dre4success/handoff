@@ -51,7 +51,7 @@ func (a *app) ungiven(st *status.Status) (role string, es []record.Entry, err er
 		}
 		role = cmp.Or(role, r)
 	}
-	if _, listed := a.cfg.role(role); !listed {
+	if _, listed := a.cfg.role(role); !listed && !a.isPeer(role) {
 		return "", nil, nil
 	}
 	cur, err := wait.ReadCursor(a.dir, role)
@@ -180,6 +180,8 @@ func readHint(out, h string) string {
 		read = append(read, m[1])
 	}
 	switch {
+	case whole+len(read) == 0:
+		return "Act on it as your brief says." // a peer's wake to sum up (H54)
 	case whole == 0:
 		return fmt.Sprintf("Read each with `%s show <id>` and act on it as your brief says.", h)
 	case len(read) == 0:

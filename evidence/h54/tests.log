@@ -1,0 +1,22 @@
+# H54: every test under the race detector, at ac8d4c3 (the code of this branch; only evidence follows it); run by the implementer (Claude Code, Opus 5.6), 2027-01-01T23:31Z
+# command: go test -race -count=1, split in parts run side by side (suite.sh, local only); the tests that time something run first, in 4 groups
+
+timing tests in 4 groups 44s; load test 0s; the rest in 1 part(s), with internal/... 307s
+p1: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+p2: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p3: 6 passed, 0 failed, 0 skipped, 0 races, exit 0
+p4: 5 passed, 0 failed, 0 skipped, 0 races, exit 0
+q1: 278 passed, 0 failed, 0 skipped, 0 races, exit 0
+cmd/handoff: 300 tests in the source, 300 passed
+ok  	github.com/dre4success/handoff/internal/awake	1.272s
+ok  	github.com/dre4success/handoff/internal/gitx	1.097s
+ok  	github.com/dre4success/handoff/internal/notify	1.277s
+ok  	github.com/dre4success/handoff/internal/record	4.893s
+ok  	github.com/dre4success/handoff/internal/status	16.785s
+?   	github.com/dre4success/handoff/internal/term	[no test files]
+ok  	github.com/dre4success/handoff/internal/wait	3.199s
+exit 0
+
+go vet ./...: exit 0
+gofmt -l cmd internal: 0 files
+go list -deps ./... | grep -cx net: 0
